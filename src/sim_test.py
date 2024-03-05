@@ -3,17 +3,17 @@
 import numpy as np
 import sim
 
-initial_state = np.array([[-5], [-5], [5 * np.pi / 4 + 0.2]])
+initial_state = np.array([[-5], [-5], [np.pi / 4]])
 
 robot = sim.Robot(initial_state=initial_state, control_method="nonlinear")
 
 robot.set_goal(5, 5)
 
-# robot.add_obstacle(x=-3, y=-2.5)
+robot.add_obstacle(x=-3, y=-2.5)
 
-# robot.add_obstacle(x=0.0, y=-2.0)
+robot.add_obstacle(x=0.0, y=-2.0)
 
-# robot.add_obstacle(x=4.0, y=0.0)
+robot.add_obstacle(x=4.0, y=0.0)
 
 
 # robot.AddObstacle(x=-0.5,y=0.5)
