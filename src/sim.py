@@ -176,17 +176,20 @@ class Robot:
         """Initialize robot state, derivatives, and parameters.
 
         Args:
-        - max_velocity: max velocity of robot (m/s)
+        - max_velocity: max velocity of robot
+            - Units: m/s
         - initial_state: numpy array [x, y, theta]^T
             - Units: [m, m, rad]^T
         - derivatives: numpy array [x_dot, y_dot, theta_dot]^T
             - Units: [m/s, m/s, rad/s]^T
         - point_distance: parameter for point control
-            - Distance along robot x-axis to point used for controlling the robot.
+            - Distance along robot x-axis to point used for controlling the robot
+            - Units: m
         - control_method: indicates which control method should be used
             - can be "point", "velocity", or "nonlinear"
         - w_prop_gain: parameter for velocity control
-            - A higher value means the robot rotates more quickly towards desired heading.
+            - A higher value means the robot rotates more quickly towards desired heading
+            - Units: none
         """
         # Initialize state and derivatives
         self.state = RobotState(state=initial_state)
@@ -222,7 +225,9 @@ class Robot:
 
         Args:
         - x: x-position of goal
+            - Units: m
         - y: y-position of goal
+            - Units: m
 
         Returns:
         - Nothing
@@ -249,11 +254,16 @@ class Robot:
 
         Args:
         - x: x-position of obstacle
+            - Units: m
         - y: y-position of obstacle
+            - Units: m
         - inner-r: radius of obstacle
+            - Units: m
         - outer-r: radius of obstacle avoidance.
             - When robot is outside outer-r, robot ignores obstacle
+            - Units: m
         - weight: amount the obstacle vector is scaled by
+            - Units: none
 
         Returns:
         - Nothing
@@ -269,11 +279,12 @@ class Robot:
 
         Args:
         - goal: goal vector = [x, y]T
+            - Units: [m, m]^T
 
         Returns:
         - Tuple containing control inputs (vd, wd)
-            - vd = desired velocity
-            - wd = desired angular velocity
+            - vd = desired velocity in m/s
+            - wd = desired angular velocity in rad/s
         """
         h = np.array([[np.cos(self.state.theta)], [np.sin(self.state.theta)]])
 
@@ -294,11 +305,12 @@ class Robot:
 
         Args:
         - goal: goal vector = [x, y]T
+            - Units: [m, m]^T
 
         Returns:
         - Tuple containing control inputs (vd, wd)
-            - vd = desired velocity
-            - wd = desired angular velocity
+            - vd = desired velocity in m/s
+            - wd = desired angular velocity in rad/s
         """
         theta_d = np.arctan2(goal.item(1), goal.item(0))
         theta_e_prime = self.state.theta - theta_d
@@ -315,11 +327,12 @@ class Robot:
 
         Args:
         - goal: goal vector = [x, y]T
+            - Units: [m, m]^T
 
         Returns:
         - Tuple containing control inputs (vd, wd)
-            - vd = desired velocity
-            - wd = desired angular velocity
+            - vd = desired velocity in m/s
+            - wd = desired angular velocity in rad/s
         """
         r00 = np.cos(self.state.theta)
         r01 = np.sin(self.state.theta)
@@ -337,6 +350,7 @@ class Robot:
 
         Args:
         - timestep: timestep for euler integration
+            - Units: s
 
         Returns:
         - Nothing
@@ -410,7 +424,9 @@ class Robot:
 
         Args:
         - timestep: simulation timestep
+            - Units: s
         - refresh_rate: graph refresh rate
+            - Units: none
 
         Returns:
         - Nothing
