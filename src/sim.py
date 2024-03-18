@@ -169,20 +169,24 @@ class Robot:
         max_velocity: float = robot_params.MAX_VELOCITY,
         initial_state: npt.NDArray[np.float64] = robot_params.INITIAL_STATE,
         derivatives: RobotDerivatives = RobotDerivatives(),
-        epsilon: float = robot_params.POINT_DISTANCE,
+        point_distance: float = robot_params.POINT_DISTANCE,
         control_method: str = robot_params.CONTROL_METHOD,
-        k: float = robot_params.ANGULAR_VELOCITY_PROPORTIONAL_GAIN,
+        w_prop_gain: float = robot_params.ANGULAR_VELOCITY_PROPORTIONAL_GAIN,
     ) -> None:
         """Initialize robot state, derivatives, and parameters.
 
         Args:
-        - max_velocity: max velocity of robot
+        - max_velocity: max velocity of robot (m/s)
         - initial_state: numpy array [x, y, theta]^T
+            - Units: [m, m, rad]^T
         - derivatives: numpy array [x_dot, y_dot, theta_dot]^T
-        - epsilon: parameter for point control
+            - Units: [m/s, m/s, rad/s]^T
+        - point_distance: parameter for point control
+            - Distance along robot x-axis to point used for controlling the robot.
         - control_method: indicates which control method should be used
             - can be "point", "velocity", or "nonlinear"
-        - k: parameter for velocity control
+        - w_prop_gain: parameter for velocity control
+            - A higher value means the robot rotates more quickly towards desired heading.
         """
         # Initialize state and derivatives
         self.state = RobotState(state=initial_state)
@@ -194,8 +198,8 @@ class Robot:
 
         # Initial parameters for control methods
         self.max_velocity = max_velocity
-        self.epsilon = epsilon
-        self.k = k
+        self.epsilon = point_distance
+        self.k = w_prop_gain
 
         # Log initial state
         self.state_log_x = [self.state.x]

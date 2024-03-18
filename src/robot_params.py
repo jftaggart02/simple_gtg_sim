@@ -31,7 +31,7 @@ to difference between actual and desired heading.
 
 ANGULAR_VELOCITY_PROPORTIONAL_GAIN = 5
 """Units: none. For velocity control.
-A higher value means the robot rotates more quickly.
+A higher value means the robot rotates more quickly towards desired heading.
 """
 
 # Obstacle Param Defaults
