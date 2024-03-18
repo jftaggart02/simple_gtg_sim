@@ -15,7 +15,7 @@ import robot_params
 
 
 def round_to_int(value: float) -> int:
-    """Rounds a positive float to the nearest int.
+    """Round a positive float to the nearest int.
 
     Args:
     - value: float value to round
@@ -23,20 +23,33 @@ def round_to_int(value: float) -> int:
     Returns:
     - rounded integer value
     """
-    if value >= 0.0:  # Value is positive
-        if value > 1.0:  # Value is greater than 1
-            if value % int(value) >= 0.5:
+    rounding_cutoff = 0.5
+
+    # If value is positive
+    if value >= 0.0:
+
+        # If value is greater than 1
+        if value > 1.0:
+
+            # If decimal is greater than 0.5, round up
+            if value % int(value) >= rounding_cutoff:
                 return int(value) + 1
-            else:  # value % int(value) < 0.5
-                return int(value)
-        else:  # Value is less than 1
-            if value >= 0.5:
-                return 1
-            else:  # Value is less than 0.5
-                return 0
-    else:  # Value is negative
-        print("Error in round_to_int: negative value.")
+
+            # Else if decimal is less than 0.5, round down
+            return int(value)
+
+        # Else if value is less than 1
+
+        # If value is greater than 0.5, round up
+        if value >= rounding_cutoff:
+            return 1
+
+        # Else if value is less than 0.5, round down
         return 0
+
+    # Else if value is negative
+    print("Error in round_to_int: negative value.")
+    return 0
 
 
 class RobotState:
