@@ -169,9 +169,9 @@ class Robot:
         max_velocity: float = robot_params.MAX_VELOCITY,
         initial_state: npt.NDArray[np.float64] = robot_params.INITIAL_STATE,
         derivatives: RobotDerivatives = RobotDerivatives(),
-        epsilon: float = robot_params.EPSILON,
+        epsilon: float = robot_params.POINT_DISTANCE,
         control_method: str = robot_params.CONTROL_METHOD,
-        k: float = robot_params.K,
+        k: float = robot_params.ANGULAR_VELOCITY_PROPORTIONAL_GAIN,
     ) -> None:
         """Initialize robot state, derivatives, and parameters.
 
@@ -344,7 +344,7 @@ class Robot:
         # Normalize goal vector and scale based on max velocity
         #   and distance to goal
         distance = np.linalg.norm(goal)
-        sigma = robot_params.SIGMA
+        sigma = robot_params.DECELERATION_COEFFICIENT
         goal = (
             (goal / distance)
             * self.max_velocity

@@ -7,16 +7,22 @@ MAX_VELOCITY = 3.0  # Units: m/s
 
 INITIAL_STATE = np.array([[0.0], [0.0], [0.0]])  # [x, y, theta]^T. Units: [m, m, rad]^T
 
-SIGMA = 1
+DECELERATION_COEFFICIENT = 1.0
 """Units: none. When robot begins to decelerate before reaching goal.
-Higher value means it decelerates sooner
+A higher value means the robot begins to decelerate sooner.
 """
 
-EPSILON = 0.2  # Units: m. For point control
+POINT_DISTANCE = 0.2
+"""Units: m. For point control.
+Distance along robot x-axis to point used for controlling the robot.
+"""
 
 CONTROL_METHOD = "nonlinear"
 
-K = 5  # Units: none. For velocity control
+ANGULAR_VELOCITY_PROPORTIONAL_GAIN = 5
+"""Units: none. For velocity control.
+A higher value means the robot rotates more quickly.
+"""
 
 # Obstacle Param Defaults
 INNER_R_DEFAULT = 1  # Units: m
