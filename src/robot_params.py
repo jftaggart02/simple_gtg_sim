@@ -18,6 +18,16 @@ Distance along robot x-axis to point used for controlling the robot.
 """
 
 CONTROL_METHOD = "nonlinear"
+"""
+Determines control inputs given the robot's current state and the goal vector.
+
+Possible control methods:
+- "nonlinear": uses dot product between robot orientation and goal vector to
+determine control inputs.
+- "point": uses a point in front of robot to determine control inputs.
+- "velocity": sets velocity to max_velocity and angular velocity to a value proportional
+to difference between actual and desired heading.
+"""
 
 ANGULAR_VELOCITY_PROPORTIONAL_GAIN = 5
 """Units: none. For velocity control.
