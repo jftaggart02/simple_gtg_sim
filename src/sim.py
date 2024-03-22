@@ -14,6 +14,44 @@ import sim_params
 import robot_params
 
 
+def round_to_int(value: float) -> int:
+    """Round a positive float to the nearest int.
+
+    Args:
+    - value: float value to round
+
+    Returns:
+    - rounded integer value
+    """
+    rounding_cutoff = 0.5
+
+    # If value is positive
+    if value >= 0.0:
+
+        # If value is greater than 1
+        if value > 1.0:
+
+            # If decimal is greater than 0.5, round up
+            if value % int(value) >= rounding_cutoff:
+                return int(value) + 1
+
+            # Else if decimal is less than 0.5, round down
+            return int(value)
+
+        # Else if value is less than 1
+
+        # If value is greater than 0.5, round up
+        if value >= rounding_cutoff:
+            return 1
+
+        # Else if value is less than 0.5, round down
+        return 0
+
+    # Else if value is negative
+    print("Error in round_to_int: negative value.")
+    return 0
+
+
 class RobotState:
     """Data struct for robot state."""
 
@@ -169,20 +207,27 @@ class Robot:
         max_velocity: float = robot_params.MAX_VELOCITY,
         initial_state: npt.NDArray[np.float64] = robot_params.INITIAL_STATE,
         derivatives: RobotDerivatives = RobotDerivatives(),
-        epsilon: float = robot_params.EPSILON,
+        point_distance: float = robot_params.POINT_DISTANCE,
         control_method: str = robot_params.CONTROL_METHOD,
-        k: float = robot_params.K,
+        w_prop_gain: float = robot_params.ANGULAR_VELOCITY_PROPORTIONAL_GAIN,
     ) -> None:
         """Initialize robot state, derivatives, and parameters.
 
         Args:
         - max_velocity: max velocity of robot
+            - Units: m/s
         - initial_state: numpy array [x, y, theta]^T
+            - Units: [m, m, rad]^T
         - derivatives: numpy array [x_dot, y_dot, theta_dot]^T
-        - epsilon: parameter for point control
+            - Units: [m/s, m/s, rad/s]^T
+        - point_distance: parameter for point control
+            - Distance along robot x-axis to point used for controlling the robot
+            - Units: m
         - control_method: indicates which control method should be used
             - can be "point", "velocity", or "nonlinear"
-        - k: parameter for velocity control
+        - w_prop_gain: parameter for velocity control
+            - A higher value means the robot rotates more quickly towards desired heading
+            - Units: none
         """
         # Initialize state and derivatives
         self.state = RobotState(state=initial_state)
@@ -194,8 +239,8 @@ class Robot:
 
         # Initial parameters for control methods
         self.max_velocity = max_velocity
-        self.epsilon = epsilon
-        self.k = k
+        self.epsilon = point_distance
+        self.k = w_prop_gain
 
         # Log initial state
         self.state_log_x = [self.state.x]
@@ -204,12 +249,9 @@ class Robot:
 
         # Only allows a valid control method to be selected.
         self.control_methods = {"point": 0, "nonlinear": 1, "velocity": 2}
-        valid_method = False
-        for key, value in self.control_methods.items():
-            if key == control_method:
-                valid_method = True
-                self.control_method = value
-        if not valid_method:
+        if control_method in self.control_methods:
+            self.control_method = self.control_methods[control_method]
+        else:
             print("Invalid control method. Defaulting to nonlinear.")
             self.control_method = self.control_methods["nonlinear"]
 
@@ -218,7 +260,9 @@ class Robot:
 
         Args:
         - x: x-position of goal
+            - Units: m
         - y: y-position of goal
+            - Units: m
 
         Returns:
         - Nothing
@@ -245,11 +289,16 @@ class Robot:
 
         Args:
         - x: x-position of obstacle
+            - Units: m
         - y: y-position of obstacle
+            - Units: m
         - inner-r: radius of obstacle
+            - Units: m
         - outer-r: radius of obstacle avoidance.
             - When robot is outside outer-r, robot ignores obstacle
+            - Units: m
         - weight: amount the obstacle vector is scaled by
+            - Units: none
 
         Returns:
         - Nothing
@@ -265,11 +314,12 @@ class Robot:
 
         Args:
         - goal: goal vector = [x, y]T
+            - Units: [m, m]^T
 
         Returns:
         - Tuple containing control inputs (vd, wd)
-            - vd = desired velocity
-            - wd = desired angular velocity
+            - vd = desired velocity in m/s
+            - wd = desired angular velocity in rad/s
         """
         h = np.array([[np.cos(self.state.theta)], [np.sin(self.state.theta)]])
 
@@ -290,11 +340,12 @@ class Robot:
 
         Args:
         - goal: goal vector = [x, y]T
+            - Units: [m, m]^T
 
         Returns:
         - Tuple containing control inputs (vd, wd)
-            - vd = desired velocity
-            - wd = desired angular velocity
+            - vd = desired velocity in m/s
+            - wd = desired angular velocity in rad/s
         """
         theta_d = np.arctan2(goal.item(1), goal.item(0))
         theta_e_prime = self.state.theta - theta_d
@@ -311,11 +362,12 @@ class Robot:
 
         Args:
         - goal: goal vector = [x, y]T
+            - Units: [m, m]^T
 
         Returns:
         - Tuple containing control inputs (vd, wd)
-            - vd = desired velocity
-            - wd = desired angular velocity
+            - vd = desired velocity in m/s
+            - wd = desired angular velocity in rad/s
         """
         r00 = np.cos(self.state.theta)
         r01 = np.sin(self.state.theta)
@@ -333,6 +385,7 @@ class Robot:
 
         Args:
         - timestep: timestep for euler integration
+            - Units: s
 
         Returns:
         - Nothing
@@ -344,7 +397,7 @@ class Robot:
         # Normalize goal vector and scale based on max velocity
         #   and distance to goal
         distance = np.linalg.norm(goal)
-        sigma = robot_params.SIGMA
+        sigma = robot_params.DECELERATION_COEFFICIENT
         goal = (
             (goal / distance)
             * self.max_velocity
@@ -401,12 +454,18 @@ class Robot:
         self.state_log_y.append(self.state.y)
         self.state_log_theta.append(self.state.theta)
 
-    def animate_plot_data(self, timestep: float, refresh_rate: int) -> None:
+    def animate_plot_data(self, timestep: float, skipping_rate: int) -> None:
         """Display a graph that plots the robot's trajectory in real time.
 
         Args:
         - timestep: simulation timestep
-        - refresh_rate: graph refresh rate
+            - Units: s
+        - skipping_rate: how often graph skips entries in state log
+            - Units: none
+                - 1: doesn't skip any entries
+                - 2: logs 1, skips 1
+                - 3: logs 1, skips 2
+                - x: logs 1, skips x-1
 
         Returns:
         - Nothing
@@ -438,7 +497,7 @@ class Robot:
 
             Called over and over again until there's no more data to plot
             """
-            i = refresh_rate * frame
+            i = skipping_rate * frame
 
             # Add to the robot's trajectory data
             xs.append(self.state_log_x[i])
@@ -489,9 +548,9 @@ class Robot:
         anim = FuncAnimation(  # pylint:disable=unused-variable
             fig,
             update,  # type: ignore[arg-type]
-            frames=int((len(self.state_log_x) - 1) / refresh_rate),
+            frames=int((len(self.state_log_x) - 1) / skipping_rate),
             fargs=(position_values[0], position_values[1]),
-            interval=timestep * 1000 * refresh_rate,
+            interval=timestep * 1000 * skipping_rate,
             repeat=False,
         )
         plt.show()
@@ -500,7 +559,7 @@ class Robot:
         self,
         sim_timestep: float = sim_params.SIM_TIMESTEP,
         sim_duration: float = sim_params.SIM_DURATION,
-        refresh_rate: int = sim_params.GRAPH_REFRESH_RATE,
+        refresh_rate: float = sim_params.GRAPH_REFRESH_RATE,
     ) -> None:
         """Simulate robot trajectory and display results in real time.
 
@@ -510,11 +569,7 @@ class Robot:
         Args:
         - sim_timestep: simulation timestep in seconds
         - sim_duration: duration of simulation in seconds
-        - refresh_rate: int - how often the graph refreshes.
-            - 1 means the graph displays every logged state
-            - 2 means the graph displays every other logged state
-            - 3 means the graph displays every third logged state
-            - etc.
+        - refresh_rate: float - how often graph refreshes (in Hz) during visualization
 
         Returns:
         - Nothing.
@@ -527,6 +582,9 @@ class Robot:
             time_elapsed += sim_timestep
             self.update_state(sim_timestep)
 
-        self.animate_plot_data(timestep=sim_timestep, refresh_rate=refresh_rate)
+        # Convert refresh rate to an int usable by self.animate_plot_data
+        skipping_rate: int = round_to_int(1 / (refresh_rate * sim_timestep))
+
+        self.animate_plot_data(timestep=sim_timestep, skipping_rate=skipping_rate)
 
         print("Simulation complete.")

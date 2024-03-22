@@ -23,4 +23,4 @@ robot.add_obstacle(x=4.0, y=0.0)
 
 # robot.AddObstacle(x=0.,y=0.)
 
-robot.simulate(sim_duration=30.0)
+robot.simulate(sim_duration=30.0, refresh_rate=10.0)
