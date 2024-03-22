@@ -1,3 +1,7 @@
+# Simple Go-to-goal Sim
+
+This package simulates a robot navigating to a goal point and avoiding obstacles. The sim uses radial vector fields and a unicycle model for the robot.
+
 # Installation Instructions
 
 1. Download the code
