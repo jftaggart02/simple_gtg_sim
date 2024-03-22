@@ -249,12 +249,9 @@ class Robot:
 
         # Only allows a valid control method to be selected.
         self.control_methods = {"point": 0, "nonlinear": 1, "velocity": 2}
-        valid_method = False
-        for key, value in self.control_methods.items():
-            if key == control_method:
-                valid_method = True
-                self.control_method = value
-        if not valid_method:
+        if control_method in self.control_methods:
+            self.control_method = self.control_methods[control_method]
+        else:
             print("Invalid control method. Defaulting to nonlinear.")
             self.control_method = self.control_methods["nonlinear"]
 
