@@ -222,9 +222,6 @@ def animate_plot_data(
     # x and y values of the robot's state to be displayed on the graph
     position_values: tuple[list[float], list[float]] = ([], [])
 
-    # Robot's initial position
-    robot_state = state_log[0]
-
     # Creating the initial plot
     fig = plt.figure(figsize=(10, 10))
     ax = fig.add_subplot()
