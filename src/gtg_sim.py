@@ -84,7 +84,7 @@ def input_output_control(
     return (vd, wd)
 
 
-def update_state(state: np.ndarray, sim_params: SimParams) -> tuple[np.ndarray, float]:
+def update_state(state: np.ndarray, sim_params: SimParams) -> np.ndarray:
     """Calculate the next state timestep seconds in the future.
 
     Args:
@@ -168,3 +168,34 @@ def update_state(state: np.ndarray, sim_params: SimParams) -> tuple[np.ndarray, 
     next_state = state + derivatives * sim_params.timestep
 
     return next_state
+
+
+def simulate(sim_params: SimParams, sim_duration: float) -> list[np.ndarray]:
+    """Simulate the robot navigating to the goal given the simulation parameters
+
+    Args:
+        sim_params: simulation parameters
+        sim_duration: simulation duration in seconds
+
+    Returns:
+        list[np.ndarray]: log of robot states during the simulation (list of [x, y, theta]^T)
+    """
+    current_time = 0.0
+    current_state = sim_params.initial_state
+
+    state_log = []
+
+    # Log initial state
+    state_log.append(current_state)
+
+    while current_time <= sim_duration:
+        # Calculate next state
+        current_state = update_state(state=current_state, sim_params=sim_params)
+
+        # Log next state
+        state_log.append(current_state)
+
+        # Increment time
+        current_time += sim_params.timestep
+
+    return state_log

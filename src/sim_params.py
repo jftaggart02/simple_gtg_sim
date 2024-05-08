@@ -53,19 +53,17 @@ class SimParams:
     """Data struct for simulation parameters
 
     Attributes:
+        goal_position: position of goal [x, y]^T
         timestep: timestep of simulation in seconds
         initial_state: initial state of robot [x, y, theta]^T
-        initial_deriv: initial derivatives of robot (d/dt)[x, y, theta]^T
         obstacle_params: obstacle parameters
         cntrl_params: controller parameters
         obstacle_positions: positions of obstacles to avoid (list of [x, y]^T)
-        goal_position: position of goal [x, y]^T
     """
 
     goal_position: np.ndarray
     timestep: float
     initial_state: np.ndarray
-    initial_deriv: np.ndarray
     obstacle_params: ObstacleParams
     cntrl_params: CntrlParams
     obstacle_positions: list[np.ndarray]
