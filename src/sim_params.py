@@ -19,11 +19,15 @@ class CntrlParams:
     """Data struct for controller parameters.
 
     Attributes:
+        cntrl_type: type of controller
+        max_velocity: max velocity of robot in meters/second
         prop_gain: proportional gain (unitless)
         point_distance: distance (meters) to point in front of robot for input/output control
         deceleration_zone: robot begins to decelerate when within this distance (meters) of goal
     """
 
+    cntrl_type: CntrlType
+    max_velocity: float
     prop_gain: float
     point_distance: float
     deceleration_zone: float
@@ -49,7 +53,6 @@ class SimParams:
     """Data struct for simulation parameters
 
     Attributes:
-        max_velocity: max velocity of robot in meters/second
         timestep: timestep of simulation in seconds
         initial_state: initial state of robot [x, y, theta]^T
         initial_deriv: initial derivatives of robot (d/dt)[x, y, theta]^T
@@ -60,7 +63,6 @@ class SimParams:
     """
 
     goal_position: np.ndarray
-    max_velocity: float
     timestep: float
     initial_state: np.ndarray
     initial_deriv: np.ndarray

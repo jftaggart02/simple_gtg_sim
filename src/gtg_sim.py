@@ -2,6 +2,8 @@
 
 import numpy as np
 
+from sim_params import SimParams, CntrlType
+
 
 def nonlinear_control(state: np.ndarray, goal: np.ndarray) -> tuple[float, float]:
     """Calculate control inputs based on robot state and goal vector.
@@ -54,12 +56,12 @@ def velocity_control(
     return (v_d, w_d)
 
 
-def point_control(
+def input_output_control(
     state: np.ndarray, goal: np.ndarray, point_distance: float
 ) -> tuple[float, float]:
     """Calculate control inputs based on robot state and goal vector.
 
-    Uses point control method.
+    Uses input/output control method.
 
     Args:
         state: robot state [x, y, theta]^T
@@ -80,3 +82,89 @@ def point_control(
     vd = v_w.item(0)
     wd = v_w.item(1)
     return (vd, wd)
+
+
+def update_state(state: np.ndarray, sim_params: SimParams) -> tuple[np.ndarray, float]:
+    """Calculate the next state timestep seconds in the future.
+
+    Args:
+        state: robot state [x, y, theta]^T
+        sim_params: simulation parameters
+
+    Returns:
+        np.ndarray: next state [x, y, theta]^T
+    """
+    # Calculate goal vector
+    robot_position = np.array([[state.item(0)], [state.item(1)]])
+    goal_vector = sim_params.goal_position - robot_position
+
+    # Normalize goal vector and scale based on max velocity
+    #   and distance to goal
+    goal_distance = np.linalg.norm(goal_vector)
+    if goal_distance > sim_params.cntrl_params.deceleration_zone:
+        goal_vector = (
+            goal_vector / goal_distance
+        ) * sim_params.cntrl_params.max_velocity
+    else:
+        goal_vector = (
+            (goal_vector / goal_distance)
+            * sim_params.cntrl_params.max_velocity
+            * (goal_distance / sim_params.cntrl_params.deceleration_zone)
+        )
+
+    # Add obstacle vectors to goal vector
+    if len(sim_params.obstacle_positions) != 0:
+        for obs_position in sim_params.obstacle_positions:
+            # Create obstacle vector
+            obs_vector = robot_position - obs_position
+
+            # Normalize
+            obs_distance = np.linalg.norm(obs_vector)
+            obs_vector = obs_vector / obs_distance
+
+            # Scale to magnitude of max velocity and
+            #   factor in obstacle weight
+            obs_vector *= (
+                sim_params.cntrl_params.max_velocity * sim_params.obstacle_params.weight
+            )
+
+            # Scale based on distance to goal
+            if obs_distance > sim_params.obstacle_params.outer_radius:
+                obs_vector = np.zeros(shape=(2, 1))
+            elif (
+                sim_params.obstacle_params.inner_radius
+                < obs_distance
+                <= sim_params.obstacle_params.outer_radius
+            ):
+                obs_vector *= (
+                    sim_params.obstacle_params.outer_radius - obs_distance
+                ) / (
+                    sim_params.obstacle_params.outer_radius
+                    - sim_params.obstacle_params.inner_radius
+                )
+
+            # Add obstacle vector to goal vector
+            goal_vector += obs_vector
+
+    # Determine control inputs based on selected control method
+    if sim_params.cntrl_params.cntrl_type == CntrlType.INPUT_OUTPUT:
+        vd, wd = input_output_control(
+            state=state,
+            goal=goal_vector,
+            point_distance=sim_params.cntrl_params.point_distance,
+        )
+    elif sim_params.cntrl_params.cntrl_type == CntrlType.VELOCITY:
+        vd, wd = velocity_control(
+            state=state, goal=goal_vector, prop_gain=sim_params.cntrl_params.prop_gain
+        )
+    else:
+        vd, wd = nonlinear_control(state=state, goal=goal_vector)
+
+    # Calculate derivative of state based on control inputs
+    theta = state.item(2)
+    derivatives = np.array([[vd * np.cos(theta)], [vd * np.sin(theta)], [wd]])
+
+    # Euler Integrate to determine the next state
+    next_state = state + derivatives * sim_params.timestep
+
+    return next_state
