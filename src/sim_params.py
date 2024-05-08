@@ -1,35 +1,44 @@
-"""Default simulation parameters used in the sim.py module."""
+"""Definition of sim parameters data structs"""
 
-X_SCALE = (-10.0, 10.0)  # Units: m
+from enum import Enum
+from dataclasses import dataclass
 
-Y_SCALE = (-10.0, 10.0)  # Units: m
+import numpy as np
 
-SIM_DURATION = 30.0  # Units: s
 
-SIM_TIMESTEP = 0.01  # Units: s
+class CntrlType(Enum):
+    """Enum for go-to-goal controller type"""
 
-GRAPH_REFRESH_RATE = 10.0
-"""How often the graph updates during visualization
-- Units: Hz (1/s)
+    INPUT_OUTPUT = 1
+    VELOCITY = 2
+    NONLINEAR = 3
 
-Due to the discrete nature of the plotter, there is a set of valid values this parameter
-can be depending on the sim timestep. The value entered for GRAPH_REFRESH_RATE will be
-rounded to one of these values in Robot.simulate().
 
-For example, given a sim timestep of 0.01 s, the valid values include the following:
-100 Hz (maximum frequency)
-50 Hz
-33.3 Hz
-25 Hz
-20 Hz
-16.7 Hz
-14.3 Hz
-12.5 Hz
-11.1 Hz
-10 Hz
+@dataclass
+class CntrlParams():
+    """Data struct for controller parameters"""
 
-NOTE: When the frequency is too high (in this example, 33.3 Hz or faster), the graph can't plot fast
-enough to visualize the robot in real-time.
-"""
+    prop_gain: float
+    point_distance: float
+    deceleration_zone: float
 
-ROBOT_ARROW_LENGTH = 0.7  # Units: m
+
+@dataclass
+class ObstacleParams():
+    """Data struct for obstacle parameters"""
+
+    inner_radius: float
+    outer_radius: float
+    weight: float
+
+
+@dataclass
+class SimParams():
+    """Data struct for simulation parameters"""
+
+    max_velocity: float
+    timestep: float
+    initial_state: np.ndarray
+    obstacle_params: ObstacleParams
+    cntrl_params: CntrlParams
+    obstacle_positions: list[np.ndarray]
