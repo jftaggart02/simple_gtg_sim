@@ -4,7 +4,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
-from sim_params import SimParams, CntrlType, PlotParams
+from src.sim_params import SimParams, CntrlType, PlotParams
 
 
 def nonlinear_control(state: np.ndarray, goal: np.ndarray) -> tuple[float, float]:
@@ -172,7 +172,7 @@ def update_state(state: np.ndarray, sim_params: SimParams) -> np.ndarray:
     return next_state
 
 
-def simulate(sim_params: SimParams, sim_duration: float) -> list[np.ndarray]:
+def simulate(sim_params: SimParams) -> list[np.ndarray]:
     """Simulate the robot navigating to the goal given the simulation parameters
 
     Args:
@@ -190,7 +190,7 @@ def simulate(sim_params: SimParams, sim_duration: float) -> list[np.ndarray]:
     # Log initial state
     state_log.append(current_state)
 
-    while current_time <= sim_duration:
+    while current_time <= sim_params.duration:
         # Calculate next state
         current_state = update_state(state=current_state, sim_params=sim_params)
 
@@ -288,3 +288,16 @@ def animate_plot_data(
         repeat=False,
     )
     plt.show()
+
+
+def simulate_and_animate(sim_params: SimParams, plot_params: PlotParams) -> None:
+    """Given sim and plot parameters, run the simulation and animate the results.
+
+    Args:
+        sim_params: simulation parameters
+        plot_params: plotting parameters
+    """
+    state_log = simulate(sim_params=sim_params)
+    animate_plot_data(
+        plot_params=plot_params, sim_params=sim_params, state_log=state_log
+    )

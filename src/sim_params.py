@@ -27,10 +27,10 @@ class CntrlParams:
     """
 
     cntrl_type: CntrlType
-    max_velocity: float
-    prop_gain: float
-    point_distance: float
-    deceleration_zone: float
+    max_velocity: float = 3.0
+    prop_gain: float = 5.0
+    point_distance: float = 0.2
+    deceleration_zone: float = 1.0
 
 
 @dataclass
@@ -43,9 +43,9 @@ class ObstacleParams:
         weight: obstacle vectors are scaled by this much
     """
 
-    inner_radius: float
-    outer_radius: float
-    weight: float
+    inner_radius: float = 1.0
+    outer_radius: float = 3.0
+    weight: float = 1.0
 
 
 @dataclass
@@ -54,24 +54,33 @@ class SimParams:
 
     Attributes:
         goal_position: position of goal [x, y]^T
-        timestep: timestep of simulation in seconds
-        initial_state: initial state of robot [x, y, theta]^T
         obstacle_params: obstacle parameters
-        cntrl_params: controller parameters
         obstacle_positions: positions of obstacles to avoid (list of [x, y]^T)
+        cntrl_params: controller parameters
+        duration: duration of simulation in seconds
+        initial_state: initial state of robot [x, y, theta]^T
+        timestep: timestep of simulation in seconds
     """
 
     goal_position: np.ndarray
-    timestep: float
-    initial_state: np.ndarray
     obstacle_params: ObstacleParams
-    cntrl_params: CntrlParams
     obstacle_positions: list[np.ndarray]
+    cntrl_params: CntrlParams
+    duration: float
+    initial_state: np.ndarray = np.zeros(shape=(3, 1))
+    timestep: float = 0.01
 
 
 @dataclass
 class PlotParams:
-    """Data struct for plotting parameters"""
+    """Data struct for plotting parameters
+
+    Attributes:
+        x_scale: max and min x values of the graph (meters)
+        y_scale: max and min y values of the graph (meters)
+        refresh_rate: graph refresh rate (Hz)
+        robot_arrow_length: length of robot arrow (meters)
+    """
 
     x_scale: tuple[float, float] = (-10.0, 10.0)
     y_scale: tuple[float, float] = (-10.0, 10.0)
