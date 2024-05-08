@@ -67,3 +67,13 @@ class SimParams:
     obstacle_params: ObstacleParams
     cntrl_params: CntrlParams
     obstacle_positions: list[np.ndarray]
+
+
+@dataclass
+class PlotParams:
+    """Data struct for plotting parameters"""
+
+    x_scale: tuple[float, float] = (-10.0, 10.0)
+    y_scale: tuple[float, float] = (-10.0, 10.0)
+    refresh_rate: float = 10.0
+    robot_arrow_length: float = 0.7
