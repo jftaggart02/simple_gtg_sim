@@ -15,8 +15,14 @@ class CntrlType(Enum):
 
 
 @dataclass
-class CntrlParams():
-    """Data struct for controller parameters"""
+class CntrlParams:
+    """Data struct for controller parameters.
+
+    Attributes:
+        prop_gain: proportional gain (unitless)
+        point_distance: distance (meters) to point in front of robot for input/output control
+        deceleration_zone: robot begins to decelerate when within this distance (meters) of goal
+    """
 
     prop_gain: float
     point_distance: float
@@ -24,8 +30,14 @@ class CntrlParams():
 
 
 @dataclass
-class ObstacleParams():
-    """Data struct for obstacle parameters"""
+class ObstacleParams:
+    """Data struct for obstacle parameters
+
+    Attributes:
+        inner_radius: inner radius of obstacle in meters
+        outer_radius: outer radius of obstacle in meters
+        weight: obstacle vectors are scaled by this much
+    """
 
     inner_radius: float
     outer_radius: float
@@ -33,12 +45,23 @@ class ObstacleParams():
 
 
 @dataclass
-class SimParams():
-    """Data struct for simulation parameters"""
+class SimParams:
+    """Data struct for simulation parameters
+
+    Attributes:
+        max_velocity: max velocity of robot in meters/second
+        timestep: timestep of simulation in seconds
+        initial_state: initial state of robot [x, y, theta]^T
+        initial_deriv: initial derivatives of robot (d/dt)[x, y, theta]^T
+        obstacle_params: obstacle parameters
+        cntrl_params: controller parameters
+        obstacle_positions: positions of obstacles to avoid (list of [x, y]^T)
+    """
 
     max_velocity: float
     timestep: float
     initial_state: np.ndarray
+    initial_deriv: np.ndarray
     obstacle_params: ObstacleParams
     cntrl_params: CntrlParams
     obstacle_positions: list[np.ndarray]
