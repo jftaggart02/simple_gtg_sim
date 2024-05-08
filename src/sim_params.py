@@ -56,8 +56,10 @@ class SimParams:
         obstacle_params: obstacle parameters
         cntrl_params: controller parameters
         obstacle_positions: positions of obstacles to avoid (list of [x, y]^T)
+        goal_position: position of goal [x, y]^T
     """
 
+    goal_position: np.ndarray
     max_velocity: float
     timestep: float
     initial_state: np.ndarray
