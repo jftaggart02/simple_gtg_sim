@@ -3,7 +3,7 @@
 import numpy as np
 
 from gtg_sim import simulate_and_animate
-from src.sim_params import SimParams, CntrlParams, CntrlType, PlotParams, ObstacleParams
+from sim_params import SimParams, CntrlParams, CntrlType, PlotParams, ObstacleParams
 
 # Define sim parameters
 goal_position = np.array([[5.0], [5.0]])

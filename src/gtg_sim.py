@@ -4,7 +4,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
-from src.sim_params import SimParams, CntrlType, PlotParams
+from sim_params import SimParams, CntrlType, PlotParams
 
 
 def nonlinear_control(state: np.ndarray, goal: np.ndarray) -> tuple[float, float]:
