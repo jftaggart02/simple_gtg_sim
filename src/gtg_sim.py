@@ -7,7 +7,9 @@ from matplotlib.animation import FuncAnimation
 from sim_params import SimParams, CntrlType, PlotParams
 
 
-def nonlinear_control(state: np.ndarray, goal: np.ndarray) -> tuple[float, float]:
+def nonlinear_control(
+    state: np.ndarray, goal: np.ndarray, v_prop_gain: float, w_prop_gain: float
+) -> tuple[float, float]:
     """Calculate control inputs based on robot state and goal vector.
 
     Uses non-linear control method.
@@ -15,6 +17,8 @@ def nonlinear_control(state: np.ndarray, goal: np.ndarray) -> tuple[float, float
     Args:
         state: robot state [x, y, theta]^T
         goal: goal vector [x, y]T
+        v_prop_gain: proportional gain for velocity
+        w_prop_gain: proportional gain for angular velocity
 
     Returns:
         (float, float): desired velocity (m/s), desired angular velocity (rad/s)
@@ -25,16 +29,16 @@ def nonlinear_control(state: np.ndarray, goal: np.ndarray) -> tuple[float, float
     j_matrix = np.array([[0, -1], [1, 0]])
 
     vd = goal.transpose() @ h
-    vd = vd.item(0)
+    vd = vd.item(0) * v_prop_gain
 
     wd = goal.transpose() @ j_matrix @ h
-    wd = wd.item(0)
+    wd = wd.item(0) * w_prop_gain
 
     return (vd, wd)
 
 
 def velocity_control(
-    state: np.ndarray, goal: np.ndarray, prop_gain: float
+    state: np.ndarray, goal: np.ndarray, w_prop_gain: float
 ) -> tuple[float, float]:
     """Calculate control inputs based on robot state and goal vector.
 
@@ -43,7 +47,7 @@ def velocity_control(
     Args:
         state: robot state [x, y, theta]^T
         goal: goal vector [x, y]T
-        prop_gain: proportional gain of controller
+        w_prop_gain: proportional gain for angular velocity
 
     Returns:
         (float, float): desired velocity (m/s), desired angular velocity (rad/s)
@@ -52,7 +56,7 @@ def velocity_control(
     theta_d = np.arctan2(goal.item(1), goal.item(0))
     theta_e_prime = theta - theta_d
     theta_e = np.arctan2(np.sin(theta_e_prime), np.cos(theta_e_prime))
-    w_d: float = -(prop_gain * theta_e)
+    w_d: float = -(w_prop_gain * theta_e)
     v_d: float = float(np.linalg.norm(goal))
 
     return (v_d, w_d)
@@ -157,10 +161,17 @@ def update_state(state: np.ndarray, sim_params: SimParams) -> np.ndarray:
         )
     elif sim_params.cntrl_params.cntrl_type == CntrlType.VELOCITY:
         vd, wd = velocity_control(
-            state=state, goal=goal_vector, prop_gain=sim_params.cntrl_params.prop_gain
+            state=state,
+            goal=goal_vector,
+            w_prop_gain=sim_params.cntrl_params.w_prop_gain,
         )
     else:
-        vd, wd = nonlinear_control(state=state, goal=goal_vector)
+        vd, wd = nonlinear_control(
+            state=state,
+            goal=goal_vector,
+            v_prop_gain=sim_params.cntrl_params.v_prop_gain,
+            w_prop_gain=sim_params.cntrl_params.w_prop_gain,
+        )
 
     # Calculate derivative of state based on control inputs
     theta = state.item(2)

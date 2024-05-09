@@ -21,14 +21,16 @@ class CntrlParams:
     Attributes:
         cntrl_type: type of controller
         max_velocity: max velocity of robot in meters/second
-        prop_gain: proportional gain (unitless)
+        v_prop_gain: proportional gain for velocity (unitless)
+        w_prop_gain: proportional gain for angular velocity (unitless)
         point_distance: distance (meters) to point in front of robot for input/output control
         deceleration_zone: robot begins to decelerate when within this distance (meters) of goal
     """
 
     cntrl_type: CntrlType
     max_velocity: float = 3.0
-    prop_gain: float = 5.0
+    v_prop_gain: float = 1.0
+    w_prop_gain: float = 5.0
     point_distance: float = 0.2
     deceleration_zone: float = 1.0
 
