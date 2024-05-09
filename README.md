@@ -24,5 +24,5 @@ pip install matplotlib
 ```
 5. Run sample code
 ```
-python3 ./src/sim_test.py
+python3 ./src/sim_example.py
 ```
