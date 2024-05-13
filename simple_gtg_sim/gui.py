@@ -257,7 +257,11 @@ def create_cntrl_param_frame(
 
     Args:
         entry_width(int): width of entry widgets
+        master(tkinter.Tk): master frame or window
 
+    Returns:
+        (tkinter.Frame, tkinter.StringVar, list[tkinter.Entry]):
+        (control param frame, control type string variable, list of entry widgets)
     """
     cntrl_param_frame = tk.Frame(master=master)
 
@@ -317,7 +321,16 @@ def create_cntrl_param_frame(
 def create_sim_param_frame(
     entry_width: int, master: tk.Tk
 ) -> tuple[tk.Frame, list[tk.Entry]]:
-    """Todo"""
+    """Create the sim parameter frame and elements within.
+
+    Args:
+        entry_width(int): width of entry widgets
+        master(tkinter.Tk): master frame or window
+
+    Returns:
+        (tkinter.Frame, tkinter.StringVar, list[tkinter.Entry]):
+        (sim param frame, list of entry widgets)
+    """
     sim_param_title = "Simulation Parameters:"
     sim_params = {
         "Goal X (m):": 5.0,
@@ -342,7 +355,16 @@ def create_sim_param_frame(
 def create_obstacle_param_frame(
     master: tk.Tk, entry_width: int
 ) -> tuple[tk.Frame, list[tk.Entry]]:
-    """Todo"""
+    """Create the obstacle parameter frame and elements within.
+
+    Args:
+        entry_width(int): width of entry widgets
+        master(tkinter.Tk): master frame or window
+
+    Returns:
+        (tkinter.Frame, list[tkinter.Entry]):
+        (obstacle param frame, list of entry widgets)
+    """
     obstacle_param_title = "Obstacle Parameters:"
     obstacle_params = {
         "Inner Radius (m):": 1.0,
@@ -363,7 +385,16 @@ def create_obstacle_param_frame(
 def create_plot_param_frame(
     master: tk.Tk, entry_width: int
 ) -> tuple[tk.Frame, tk.StringVar, list[tk.Entry]]:
-    """Todo"""
+    """Create the plot parameter frame and elements within.
+
+    Args:
+        entry_width(int): width of entry widgets
+        master(tkinter.Tk): master frame or window
+
+    Returns:
+        (tkinter.Frame, tkinter.StringVar, list[tkinter.Entry]):
+        (plot param frame, auto scale string variable, list of entry widgets)
+    """
     plot_param_frame = tk.Frame(master=master)
 
     #   Create entry widgets for plotting parameters
@@ -404,7 +435,16 @@ def create_plot_param_frame(
 def create_add_obstacle_frame(
     entry_width: int, master: tk.Tk
 ) -> tuple[tk.Frame, list[np.ndarray]]:
-    """Todo"""
+    """Create the add obstacle frame and elements within.
+
+    Args:
+        entry_width(int): width of entry widgets
+        master(tkinter.Tk): master frame or window
+
+    Returns:
+        (tkinter.Frame, list[tkinter.Entry]):
+        (obstacle param frame, list of obstacle positions (list of [x, y]^T))
+    """
     add_obstacle_frame = tk.Frame(master=master)
 
     #   Create entry widgets for obstacle coordinates
