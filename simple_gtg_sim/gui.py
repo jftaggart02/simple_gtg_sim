@@ -23,32 +23,33 @@ def create_entry_column(
     entry_width: float,
     default_values: list[float],
 ) -> tuple[tk.Frame, list[tk.Entry]]:
-    """Create a column of entries with labels.
+    """Create a column of labelled entries.
 
     Args:
-        master: the master frame/window
-        label_list: a list of strings for the label text
-        entry_width: width (characters) of entries
-        default_values: default values for entries
+        master(tkinter.Tk): the master frame or window
+        label_list(list[str]): a list of strings for the label text
+        entry_width(float): width (characters) of entries
+        default_values(list[float]): default values for entries
 
     Returns:
-        tuple[tk.Frame, list[tk.Label]]: (created frame, list of entry objects)
+        tuple[tkinter.Frame, list[tkinter.Label]]: (created frame, list of entry objects)
     """
     # Create the frame in which the labels will live
     frame = tk.Frame(master=master)
 
     entry_list = []
 
-    # Create the labels and place them in the same column
     index = 0
     for label_text in label_list:
         # Create the label
         tk_label = tk.Label(master=frame, text=label_text)
-        tk_label.grid(row=index, column=0, sticky="w")
 
         # Create the entry
         entry = tk.Entry(master=frame, width=entry_width)
         entry.insert(0, default_values[index])
+
+        # Place the label and the entry on the same row within the frame
+        tk_label.grid(row=index, column=0, sticky="w")
         entry.grid(row=index, column=1, sticky="w")
 
         # Add the entry to the list
@@ -65,14 +66,13 @@ def create_entry_column_with_title(
     entry_defaults: list[any],
     title: str,
 ) -> tuple[tk.Frame, list[tk.Entry]]:
-    """Create a column of entries. A title is at the top, and there are labels to the left of each
-    entry.
+    """Create a column of labelled entries with a title at the top.
 
     Args:
-        master: master frame
-        entry_width: width of each entry
-        entry_labels: labels to go next to each entry
-        entry_defaults: default values for each entry
+        master(tkinter.Tk): master frame or window
+        entry_width(int): width of each entry
+        entry_labels(tkinter.Label): labels to go next to each entry
+        entry_defaults(list[any]): default values for each entry
 
     Returns:
         tuple[tk.Frame, list[tk.Entry]]: (frame in which the elements reside, list of entry objects)
@@ -98,10 +98,10 @@ def create_entry_column_with_title(
 
 
 def get_entry_values(entry_list: list[tk.Entry]) -> list[float]:
-    """Get the values of the entry objects in the list.
+    """Get the float values of the entry objects in the list.
 
     Args:
-        entry_list: a list of entry objects
+        entry_list(list[tkinter.Entry]): a list of entry objects
 
     Returns:
         list[float]: the float values of the entry objects in a list
@@ -113,23 +113,50 @@ def get_entry_values(entry_list: list[tk.Entry]) -> list[float]:
     return value_list
 
 
-def add_obstacle(entry_list: list[tk.Entry], display_text: tk.Text) -> np.ndarray:
-    """Todo"""
-    entry_values = get_entry_values(entry_list=entry_list)
+def add_obstacle(
+    obstacle_entry_list: list[tk.Entry], display_text: tk.Text
+) -> np.ndarray:
+    """Extracts the x and y coordinates from entry wigets, inserts them into a text widget, and
+    returns a numpy array containing the x and y coordinates.
+
+    Args:
+        obstacle_entry_list(list[tkinter.Entry]): A list of entry widgets for the x and y
+        coordinates of the obstacle
+        display_text(tkinter.Text): A text widget in which to insert the coordinates of the
+        object added
+
+    Returns:
+        numpy.ndarray: The coordinates of the object [x, y]^T
+    """
+    # Extract the float values from the entry widgets
+    entry_values = get_entry_values(entry_list=obstacle_entry_list)
     obstacle_x = entry_values[0]
     obstacle_y = entry_values[1]
 
+    # Place the float values in a string
     obstacle_text = "\n(" + str(obstacle_x) + ", " + str(obstacle_y) + ")"
 
+    # Insert the string into the text widget
     display_text["state"] = "normal"
     display_text.insert(index="end", chars=obstacle_text)
     display_text["state"] = "disabled"
 
+    # Return a numpy array containing the coordinates
     return np.array([[obstacle_x], [obstacle_y]])
 
 
-def clear_obstacles(obstacle_positions: list[np.ndarray], display_text: tk.Text):
-    """Todo"""
+def clear_obstacles(
+    obstacle_positions: list[np.ndarray], display_text: tk.Text
+) -> None:
+    """Clear the given array and text widget.
+
+    Args:
+        obstacle_positions(list[numpy.ndarray]): list of obstacle positions [x, y]^T to clear
+        display_text(tkinter.Text): text widget to clear
+
+    Returns:
+        Nothing
+    """
     obstacle_positions.clear()
 
     display_text["state"] = "normal"
@@ -146,14 +173,29 @@ def run_sim_from_gui(
     obstacle_positions: list[np.ndarray],
     auto_graph_scale: tk.StringVar,
     cntrl_method: tk.StringVar,
-):
-    """Todo"""
+) -> None:
+    """Using the input from the GUI, set up parameters and run the simulation.
+
+    Args:
+        cntrl_param_entries(list[tkinter.Entry]): list of entry widgets for controller parameters
+        sim_param_entries(list[tkinter.Entry]): list of entry widgets for sim parameters
+        plot_param_entries(list[tkinter.Entry]): list of entry widgets for plotting parameters
+        obstacle_param_entries(list[tkinter.Entry]): list of entry widgets for obstacle parameters
+        obstacle_positions(list[numpy.ndarray]): list of obstacle positions (list of [x, y]^T)
+        auto_graph_scale(tkinter.StringVar): string variable tied to the auto scale checkbox
+        cntrl_method(tkinter.StringVar): string variable tied to the control type radio buttons
+
+    Returns:
+        Nothing
+    """
+    # Extract float values from the entry widgets
     cntrl_param_values = get_entry_values(cntrl_param_entries)
     sim_param_values = get_entry_values(sim_param_entries)
     obstacle_param_values = get_entry_values(obstacle_param_entries)
     plot_param_values = get_entry_values(plot_param_entries)
 
     # Define controller parameters
+    #   Parse the controller type string variable
     if cntrl_method.get() == "io":
         control_method = CntrlType.INPUT_OUTPUT
     elif cntrl_method.get() == "veloc":
@@ -168,7 +210,7 @@ def run_sim_from_gui(
         point_distance=cntrl_param_values[3],
     )
 
-    # Obstacle params
+    # Define obstacle params
     obstacle_params = ObstacleParams(
         inner_radius=obstacle_param_values[0],
         outer_radius=obstacle_param_values[1],
@@ -191,6 +233,7 @@ def run_sim_from_gui(
     # Define plotting parameters for animation
     x_scale = (plot_param_values[2], plot_param_values[1])
     y_scale = (plot_param_values[4], plot_param_values[3])
+    #   Parse the auto scale string variable
     if auto_graph_scale.get() == "f":
         auto_scale = False
     else:
@@ -207,8 +250,15 @@ def run_sim_from_gui(
     simulate_and_animate(sim_params=sim_params, plot_params=plot_params)
 
 
-def run_gui():
-    """Runs a GUI for the GTG Simulator."""
+def run_gui() -> None:
+    """Runs a GUI for the GTG Simulator.
+
+    Args:
+        None
+
+    Returns:
+        Nothing
+    """
 
     # Set up the window
     window = tk.Tk()
@@ -218,9 +268,9 @@ def run_gui():
     entry_width = 10
 
     # Frame for Controller Parameters ------------------------------------------------------------
-    #   Outer frame
     cntrl_param_frame = tk.Frame(master=window)
-    #   The cntrl param entry boxes sit within the outer frame
+
+    #   Create entry widgets for controller parameters
     cntrl_param_title = "Controller Parameters:"
     cntrl_params = {
         "Max Velocity (m/s):": 3.0,
@@ -235,9 +285,12 @@ def run_gui():
         entry_defaults=list(cntrl_params.values()),
         title=cntrl_param_title,
     )
-    cntrl_param_entry_frame.grid(row=0, column=0, sticky="w")
-    #   The cntrl method frame sits within the outer frame
+
+    #   Create a frame in which to house the control method selector radio buttons
     cntrl_method_frame = tk.Frame(master=cntrl_param_frame)
+    #       Create a label for the radio buttons
+    cntrl_method_label = tk.Label(master=cntrl_method_frame, text="Controller type:")
+    #       Create the radio buttons
     cntrl_method = tk.StringVar()
     io_cntrl = tk.Radiobutton(
         master=cntrl_method_frame,
@@ -257,11 +310,14 @@ def run_gui():
         variable=cntrl_method,
         value="nonlinear",
     )
-    cntrl_method_label = tk.Label(master=cntrl_method_frame, text="Controller type:")
+    #       Organize the radio buttons and label within the frame
     cntrl_method_label.grid(row=0, column=0, sticky="w")
     io_cntrl.grid(row=0, column=1, sticky="w")
     io_cntrl_zero.grid(row=1, column=1, sticky="w")
     df_cntrl.grid(row=2, column=1, sticky="w")
+
+    #   Organize the entry widgets and the radio buttons within the control parameter frame
+    cntrl_param_entry_frame.grid(row=0, column=0, sticky="w")
     cntrl_method_frame.grid(row=1, column=0, sticky="w")
 
     # Frame for Sim Parameters ------------------------------------------------------------
@@ -300,6 +356,8 @@ def run_gui():
 
     # Frame for adding obstacles -----------------------------------------------------------------
     add_obstacle_frame = tk.Frame(master=window)
+
+    #   Create entry widgets for obstacle coordinates
     add_obstacle_title = "Add Obstacles:"
     obstacle_position = {"Obstacle X (m):": 0.0, "Obstacle Y (m):": 0.0}
     (add_obstacle_entry_frame, add_obstacle_entries) = create_entry_column_with_title(
@@ -309,37 +367,51 @@ def run_gui():
         entry_defaults=list(obstacle_position.values()),
         title=add_obstacle_title,
     )
-    add_obstacle_entry_frame.grid(row=0, column=0, sticky="w")
+
+    #   Create a button for adding obstacles
     add_obstacle_button = tk.Button(master=add_obstacle_frame, text="Add Obstacle")
-    add_obstacle_button.grid(row=1, column=0, sticky="w", padx=10, pady=10)
+
+    #   Create a text widget for displaying obstacle coordinates
     add_obstacle_text = tk.Text(master=add_obstacle_frame, height=5)
     add_obstacle_text.insert(index="1.0", chars="Obstacles:")
-    add_obstacle_text.grid(row=3, column=0, sticky="w")
-    add_obstacle_text["state"] = "disabled"
+    add_obstacle_text["state"] = (
+        "disabled"  # Disable so user cannot edit the text widget
+    )
+
+    #   Create a button for clearing all obstacles
     remove_obstacle_button = tk.Button(
         master=add_obstacle_frame, text="Clear Obstacles"
     )
-    remove_obstacle_button.grid(row=2, column=0, sticky="w", padx=10, pady=10)
 
-    #   Variable for obstacle position list
+    #   Organize the elements within the frame
+    add_obstacle_entry_frame.grid(row=0, column=0, sticky="w")
+    add_obstacle_button.grid(row=1, column=0, sticky="w", padx=10, pady=10)
+    remove_obstacle_button.grid(row=2, column=0, sticky="w", padx=10, pady=10)
+    add_obstacle_text.grid(row=3, column=0, sticky="w")
+
+    #   Variable for obstacle position list, initialized with default obstacles
     obstacle_positions: list[np.ndarray] = [
         np.array([[-3.0], [-2.5]]),
         np.array([[0.0], [-2.0]]),
         np.array([[4.0], [0.0]]),
     ]
+
+    #   Populate the text widget with the default obstacles
     add_obstacle_text["state"] = "normal"
     for position in obstacle_positions:
         text = "\n(" + str(position.item(0)) + ", " + str(position.item(1)) + ")"
         add_obstacle_text.insert("end", text)
     add_obstacle_text["state"] = "disabled"
-    #   Add obstacle functionality
+
+    #   "Add obstacle" functionality
     add_obstacle_button.bind(
         sequence="<1>",
         func=lambda e: obstacle_positions.append(
             add_obstacle(add_obstacle_entries, add_obstacle_text)
         ),
     )
-    #   Remove obstacle functionality
+
+    #   "Clear obstacles" functionality
     remove_obstacle_button.bind(
         sequence="<1>",
         func=(lambda e: clear_obstacles(obstacle_positions, add_obstacle_text)),
@@ -347,6 +419,8 @@ def run_gui():
 
     # Frame for Plotting Parameters ------------------------------------------------------------
     plot_param_frame = tk.Frame(master=window)
+
+    #   Create entry widgets for plotting parameters
     plot_param_title = "Plotting Parameters:"
     plot_params = {
         "Padding (percent):": 10.0,
@@ -363,7 +437,8 @@ def run_gui():
         entry_defaults=list(plot_params.values()),
         title=plot_param_title,
     )
-    plot_param_entry_frame.grid(row=0, column=0, sticky="w")
+
+    #   Create a checkbox for the auto graph scale option
     auto_graph_scale = tk.StringVar()
     auto_scale_check = tk.Checkbutton(
         master=plot_param_frame,
@@ -372,6 +447,9 @@ def run_gui():
         onvalue="t",
         offvalue="f",
     )
+
+    #   Organize the elements
+    plot_param_entry_frame.grid(row=0, column=0, sticky="w")
     auto_scale_check.grid(row=1, column=0, sticky="w")
 
     # Organize the top-level frames
@@ -381,6 +459,7 @@ def run_gui():
     add_obstacle_frame.grid(row=3, column=0, sticky="w", padx=10, pady=10)
     plot_param_frame.grid(row=4, column=0, sticky="w", padx=10, pady=10)
 
+    # Add a button for running the sim
     btn_run_sim = tk.Button(master=window, text="Run sim!")
     btn_run_sim.grid(row=5, column=0, sticky="e", padx=10, pady=10)
 
