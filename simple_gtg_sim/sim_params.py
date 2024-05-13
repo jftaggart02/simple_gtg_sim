@@ -7,7 +7,13 @@ import numpy as np
 
 
 class CntrlType(Enum):
-    """Enum for go-to-goal controller type"""
+    """Enum for go-to-goal controller type.
+
+    Attributes:
+        INPUT_OUTPUT(int): represents input/output controller type
+        VELOCITY(int): represents velocity controller type
+        NONLINEAR(int): represents nonlinear controller type
+    """
 
     INPUT_OUTPUT = 1
     VELOCITY = 2
@@ -19,12 +25,13 @@ class CntrlParams:
     """Data struct for controller parameters.
 
     Attributes:
-        cntrl_type: type of controller
-        max_velocity: max velocity of robot in meters/second
-        v_prop_gain: proportional gain for velocity (unitless)
-        w_prop_gain: proportional gain for angular velocity (unitless)
-        point_distance: distance (meters) to point in front of robot for input/output control
-        deceleration_zone: robot begins to decelerate when within this distance (meters) of goal
+        cntrl_type(CntrlType): type of controller
+        max_velocity(float): max velocity of robot in meters/second
+        v_prop_gain(float): proportional gain for velocity (unitless)
+        w_prop_gain(float): proportional gain for angular velocity (unitless)
+        point_distance(float): distance (meters) to point in front of robot for input/output control
+        deceleration_zone(float): robot begins to decelerate when within this distance (meters) of
+        goal
     """
 
     cntrl_type: CntrlType
@@ -40,9 +47,9 @@ class ObstacleParams:
     """Data struct for obstacle parameters
 
     Attributes:
-        inner_radius: inner radius of obstacle in meters
-        outer_radius: outer radius of obstacle in meters
-        weight: obstacle vectors are scaled by this much
+        inner_radius(float): inner radius of obstacle in meters
+        outer_radius(float): outer radius of obstacle in meters
+        weight(float): obstacle vectors are scaled by this much
     """
 
     inner_radius: float = 1.0
@@ -55,13 +62,13 @@ class SimParams:
     """Data struct for simulation parameters
 
     Attributes:
-        goal_position: position of goal [x, y]^T
-        obstacle_params: obstacle parameters
-        obstacle_positions: positions of obstacles to avoid (list of [x, y]^T)
-        cntrl_params: controller parameters
-        duration: duration of simulation in seconds
-        initial_state: initial state of robot [x, y, theta]^T
-        timestep: timestep of simulation in seconds
+        goal_position(numpy.ndarray): position of goal [x, y]^T
+        obstacle_params(ObstacleParams): obstacle parameters
+        obstacle_positions(list[numpy.ndarray]): positions of obstacles to avoid (list of [x, y]^T)
+        cntrl_params(CntrlParams): controller parameters
+        duration(float): duration of simulation in seconds
+        initial_state(numpy.ndarray): initial state of robot [x, y, theta]^T
+        timestep(float): timestep of simulation in seconds
     """
 
     goal_position: np.ndarray
@@ -78,13 +85,13 @@ class PlotParams:
     """Data struct for plotting parameters
 
     Attributes:
-        auto_scale: if true, graph scale is set automatically (boolean)
-        padding: if auto_scale is True, amount of empty space around the edges of the graph
+        auto_scale(bool): if true, graph scale is set automatically
+        padding(float): if auto_scale is True, amount of empty space around the edges of the graph
         (percent of total graph width)
-        x_scale: max and min x values of the graph (meters)
-        y_scale: max and min y values of the graph (meters)
-        refresh_rate: graph refresh rate (Hz)
-        robot_arrow_length: length of robot arrow (meters)
+        x_scale(tuple[float, float]): max and min x values of the graph (meters)
+        y_scale(tuple[float, float]): max and min y values of the graph (meters)
+        refresh_rate(float): graph refresh rate (Hz)
+        robot_arrow_length(float): length of robot arrow (meters)
     """
 
     auto_scale: bool = True
