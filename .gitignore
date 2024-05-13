@@ -2,7 +2,11 @@
 /venv
 
 # Ignore pycache
-/src/__pycache__
+*/__pycache__
 
 # Ignore statick output
 /output
+
+# Ignore pip install files
+/build
+/simple_gtg_sim.egg-info

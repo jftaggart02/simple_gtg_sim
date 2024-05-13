@@ -11,18 +11,17 @@ git clone https://gitlab.com/utahstate/droge-robotics/sandbox/josh-taggart/simpl
 2. Create Python virtual environment
 ```
 cd simple_gtg_sim
-python -m venv venv
+python3 -m venv venv
 ```
 3. Activate virtual environment
 ```
 . ./venv/bin/activate
 ```
-4. Install dependencies
-    * simple_gtg_sim depends on matplotlib and numpy. To install them both, enter the following command:
+4. Install the package
 ```
-pip install matplotlib
+pip install .
 ```
 5. Run sample code
 ```
-python3 ./src/sim_test.py
+gtg-sim-example
 ```

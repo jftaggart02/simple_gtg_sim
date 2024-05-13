@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools >= 61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "simple_gtg_sim"
+version = "0.0.1"
+requires-python = ">= 3.10"
+authors = [
+  {name = "Joshua Taggart", email = "joshua.taggart@usu.edu"},
+]
+maintainers = [
+  {name = "Joshua Taggart", email = "joshua.taggart@usu.edu"}
+]
+description = "Simulates a robot navigating to a goal while avoiding obstacles."
+readme = "README.md"
+keywords = ["robot", "robotics", "controller"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.10"
+]
+dependencies = [
+    "matplotlib",
+    "numpy",
+]
+
+[project.urls]
+Repository = "https://gitlab.com/utahstate/droge-robotics/sandbox/josh-taggart/simple_gtg_sim"
+
+[project.scripts]
+gtg-sim-example = "simple_gtg_sim.sim_example:sim_example"
