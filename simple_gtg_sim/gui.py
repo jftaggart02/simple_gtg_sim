@@ -121,9 +121,21 @@ def add_obstacle(entry_list: list[tk.Entry], display_text: tk.Text) -> np.ndarra
 
     obstacle_text = "\n(" + str(obstacle_x) + ", " + str(obstacle_y) + ")"
 
+    display_text["state"] = "normal"
     display_text.insert(index="end", chars=obstacle_text)
+    display_text["state"] = "disabled"
 
     return np.array([[obstacle_x], [obstacle_y]])
+
+
+def clear_obstacles(obstacle_positions: list[np.ndarray], display_text: tk.Text):
+    """Todo"""
+    obstacle_positions.clear()
+
+    display_text["state"] = "normal"
+    display_text.delete("1.0", "end")
+    display_text.insert("1.0", "Obstacles:")
+    display_text["state"] = "disabled"
 
 
 def run_sim_from_gui(
@@ -302,8 +314,12 @@ def run_gui():
     add_obstacle_button.grid(row=1, column=0, sticky="w", padx=10, pady=10)
     add_obstacle_text = tk.Text(master=add_obstacle_frame, height=5)
     add_obstacle_text.insert(index="1.0", chars="Obstacles:")
-    add_obstacle_text.grid(row=2, column=0, sticky="w")
+    add_obstacle_text.grid(row=3, column=0, sticky="w")
     add_obstacle_text["state"] = "disabled"
+    remove_obstacle_button = tk.Button(
+        master=add_obstacle_frame, text="Clear Obstacles"
+    )
+    remove_obstacle_button.grid(row=2, column=0, sticky="w", padx=10, pady=10)
 
     #   Variable for obstacle position list
     obstacle_positions: list[np.ndarray] = []
@@ -313,6 +329,11 @@ def run_gui():
         func=lambda e: obstacle_positions.append(
             add_obstacle(add_obstacle_entries, add_obstacle_text)
         ),
+    )
+    #   Remove obstacle functionality
+    remove_obstacle_button.bind(
+        sequence="<1>",
+        func=(lambda e: clear_obstacles(obstacle_positions, add_obstacle_text)),
     )
 
     # Frame for Plotting Parameters ------------------------------------------------------------
