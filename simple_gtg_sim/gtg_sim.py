@@ -6,7 +6,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
-from sim_params import SimParams, CntrlType, PlotParams
+from simple_gtg_sim.sim_params import SimParams, CntrlType, PlotParams
 
 
 def nonlinear_control(

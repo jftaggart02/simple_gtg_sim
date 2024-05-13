@@ -2,8 +2,14 @@
 
 import numpy as np
 
-from gtg_sim import simulate_and_animate
-from sim_params import SimParams, CntrlParams, CntrlType, PlotParams, ObstacleParams
+from simple_gtg_sim.gtg_sim import simulate_and_animate
+from simple_gtg_sim.sim_params import (
+    SimParams,
+    CntrlParams,
+    CntrlType,
+    PlotParams,
+    ObstacleParams,
+)
 
 
 def sim_example():
