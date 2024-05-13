@@ -322,7 +322,16 @@ def run_gui():
     remove_obstacle_button.grid(row=2, column=0, sticky="w", padx=10, pady=10)
 
     #   Variable for obstacle position list
-    obstacle_positions: list[np.ndarray] = []
+    obstacle_positions: list[np.ndarray] = [
+        np.array([[-3.0], [-2.5]]),
+        np.array([[0.0], [-2.0]]),
+        np.array([[4.0], [0.0]]),
+    ]
+    add_obstacle_text["state"] = "normal"
+    for position in obstacle_positions:
+        text = "\n(" + str(position.item(0)) + ", " + str(position.item(1)) + ")"
+        add_obstacle_text.insert("end", text)
+    add_obstacle_text["state"] = "disabled"
     #   Add obstacle functionality
     add_obstacle_button.bind(
         sequence="<1>",
