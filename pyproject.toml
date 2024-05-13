@@ -29,3 +29,4 @@ Repository = "https://gitlab.com/utahstate/droge-robotics/sandbox/josh-taggart/s
 
 [project.scripts]
 gtg-sim-example = "simple_gtg_sim.sim_example:sim_example"
+gtg-sim-gui = "simple_gtg_sim.gui:run_gui"
