@@ -1,5 +1,7 @@
 """Functions for the go-to-goal simulator."""
 
+import time as pytime
+
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
@@ -193,6 +195,10 @@ def simulate(sim_params: SimParams) -> list[np.ndarray]:
     Returns:
         list[np.ndarray]: log of robot states during the simulation (list of [x, y, theta]^T)
     """
+    # Start timer
+    print("Starting simulation...")
+    start_time = pytime.time()
+
     current_time = 0.0
     current_state = sim_params.initial_state
 
@@ -211,7 +217,72 @@ def simulate(sim_params: SimParams) -> list[np.ndarray]:
         # Increment time
         current_time += sim_params.timestep
 
+    # End timer
+    end_time = pytime.time()
+    elapsed_time = round(end_time - start_time, 3)
+    print("Simulation ended. Elapsed time: " + str(elapsed_time) + " seconds.")
+
     return state_log
+
+
+def auto_graph_scale(
+    goal_position: np.ndarray,
+    obstacle_positions: list[np.ndarray],
+    state_log: list[np.ndarray],
+    padding: float = 10.0,
+) -> tuple[tuple[float, float], tuple[float, float]]:
+    """Auto generates graph scale based on trajectory and robot initial position
+
+    Args:
+        goal_position: goal position [x, y]^T
+        obstacle_positions: list of obstacle positions [x, y]^T
+        state_log: list of robot states throughout the simulation [x, y, theta]^T
+        padding: how much padding to add to the edges of the graph (percentage)
+
+    Returns:
+        ((float, float),(float, float)): ((min x, max x),(min y, max y))
+    """
+    # Search for max and min x and y values
+    all_positions: list[np.ndarray] = state_log
+    for obstacle_position in obstacle_positions:
+        all_positions.append(obstacle_position)
+    all_positions.append(goal_position)
+
+    max_x = all_positions[0].item(0)
+    max_y = all_positions[0].item(1)
+    min_x = all_positions[0].item(0)
+    min_y = all_positions[0].item(1)
+    for position in all_positions:
+        if position.item(0) > max_x:
+            max_x = position.item(0)
+        if position.item(1) > max_y:
+            max_y = position.item(1)
+        if position.item(0) < min_x:
+            min_x = position.item(0)
+        if position.item(1) < min_y:
+            min_y = position.item(1)
+
+    # Make the rectangular area a square (for a realistic aspect ratio)
+    delta_x = max_x - min_x
+    delta_y = max_y - min_y
+
+    if delta_x > delta_y:
+        max_y += (delta_x - delta_y) / 2
+        min_y -= (delta_x - delta_y) / 2
+    elif delta_y > delta_x:
+        max_x += (delta_y - delta_x) / 2
+        min_x -= (delta_y - delta_x) / 2
+
+    # Add padding around the square
+    delta_x = max_x - min_x
+    padding_amount = delta_x * (padding / 100)
+
+    max_x += padding_amount
+    min_x -= padding_amount
+    max_y += padding_amount
+    min_y -= padding_amount
+
+    return ((min_x, max_x), (min_y, max_y))
 
 
 def animate_plot_data(
@@ -226,6 +297,20 @@ def animate_plot_data(
         sim_params: simulation parameters
         state_log: list of robot states [x, y, theta]^T
     """
+    print("Starting animation...")
+
+    # Auto set graph scale if specified
+    if plot_params.auto_scale:
+        (x_scale, y_scale) = auto_graph_scale(
+            goal_position=sim_params.goal_position,
+            obstacle_positions=sim_params.obstacle_positions,
+            state_log=state_log,
+            padding=plot_params.padding,
+        )
+    else:
+        x_scale = plot_params.x_scale
+        y_scale = plot_params.y_scale
+
     # Convert refresh rate to plot skipping rate
     skipping_rate = np.rint(1 / (plot_params.refresh_rate * sim_params.timestep))
     skipping_rate = int(skipping_rate)
@@ -255,9 +340,9 @@ def animate_plot_data(
         ax.clear()
         #   Creating the plot and setting the scale and axis lables
         ax.set_xlabel("x")
-        ax.set_xlim(plot_params.x_scale)
+        ax.set_xlim(x_scale)
         ax.set_ylabel("y")
-        ax.set_ylim(plot_params.y_scale)
+        ax.set_ylim(y_scale)
         #   Plotting the goal point, obstacles, and robot trajectory
         ax.plot(
             sim_params.goal_position.item(0),
@@ -296,6 +381,8 @@ def animate_plot_data(
         repeat=False,
     )
     plt.show()
+
+    print("Animation closed.")
 
 
 def simulate_and_animate(sim_params: SimParams, plot_params: PlotParams) -> None:

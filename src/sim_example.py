@@ -46,15 +46,16 @@ def sim_example():
     )
 
     # Create plotting parameters
-    #   Set the scale (max and min x and y values to be displayed on the graph)
-    x_scale = (-10, 10)
-    y_scale = (-10, 10)
+    #   Automatically set graph scale
+    auto_scale = True
+    #   Add 10% padding to the edges of the graph
+    padding = 10.0
     #   Set the graph refresh rate (in Hz)
     refresh_rate = 10.0
 
     # Load plotting parameters into data struct
     plot_params = PlotParams(
-        x_scale=x_scale, y_scale=y_scale, refresh_rate=refresh_rate
+        auto_scale=auto_scale, padding=padding, refresh_rate=refresh_rate
     )
 
     # Simulate the robot trajectory and animate the results
