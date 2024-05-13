@@ -165,7 +165,7 @@ def clear_obstacles(
     display_text["state"] = "disabled"
 
 
-def run_sim_from_gui(
+def run_sim_from_gui(  # pylint:disable=too-many-arguments, too-many-locals
     cntrl_param_entries: list[tk.Entry],
     sim_param_entries: list[tk.Entry],
     plot_param_entries: list[tk.Entry],
@@ -250,25 +250,11 @@ def run_sim_from_gui(
     simulate_and_animate(sim_params=sim_params, plot_params=plot_params)
 
 
-def run_gui() -> None:
-    """Runs a GUI for the GTG Simulator.
-
-    Args:
-        None
-
-    Returns:
-        Nothing
-    """
-
-    # Set up the window
-    window = tk.Tk()
-    window.title("GTG Sim")
-
-    # Constants
-    entry_width = 10
-
-    # Frame for Controller Parameters ------------------------------------------------------------
-    cntrl_param_frame = tk.Frame(master=window)
+def create_cntrl_param_frame(
+    entry_width: float, master: tk.Tk
+) -> tuple[tk.Frame, tk.StringVar, list[tk.Entry]]:
+    """Todo"""
+    cntrl_param_frame = tk.Frame(master=master)
 
     #   Create entry widgets for controller parameters
     cntrl_param_title = "Controller Parameters:"
@@ -320,7 +306,13 @@ def run_gui() -> None:
     cntrl_param_entry_frame.grid(row=0, column=0, sticky="w")
     cntrl_method_frame.grid(row=1, column=0, sticky="w")
 
-    # Frame for Sim Parameters ------------------------------------------------------------
+    return (cntrl_param_frame, cntrl_method, cntrl_param_entries)
+
+
+def create_sim_param_frame(
+    entry_width: float, master: tk.Tk
+) -> tuple[tk.Frame, list[tk.Entry]]:
+    """Todo"""
     sim_param_title = "Simulation Parameters:"
     sim_params = {
         "Goal X (m):": 5.0,
@@ -332,14 +324,20 @@ def run_gui() -> None:
         "Duration (s):": 30.0,
     }
     (sim_param_frame, sim_param_entries) = create_entry_column_with_title(
-        master=window,
+        master=master,
         entry_width=entry_width,
         entry_labels=list(sim_params.keys()),
         entry_defaults=list(sim_params.values()),
         title=sim_param_title,
     )
 
-    # Frame for Obstacle Parameters --------------------------------------------------------------
+    return (sim_param_frame, sim_param_entries)
+
+
+def create_obstacle_param_frame(
+    master: tk.Tk, entry_width: float
+) -> tuple[tk.Frame, list[tk.Entry]]:
+    """Todo"""
     obstacle_param_title = "Obstacle Parameters:"
     obstacle_params = {
         "Inner Radius (m):": 1.0,
@@ -347,15 +345,62 @@ def run_gui() -> None:
         "Weight:": 1.0,
     }
     (obstacle_param_frame, obstacle_param_entries) = create_entry_column_with_title(
-        master=window,
+        master=master,
         entry_width=entry_width,
         entry_labels=list(obstacle_params.keys()),
         entry_defaults=list(obstacle_params.values()),
         title=obstacle_param_title,
     )
 
-    # Frame for adding obstacles -----------------------------------------------------------------
-    add_obstacle_frame = tk.Frame(master=window)
+    return (obstacle_param_frame, obstacle_param_entries)
+
+
+def create_plot_param_frame(
+    master: tk.Tk, entry_width: float
+) -> tuple[tk.Frame, tk.StringVar, list[tk.Entry]]:
+    """Todo"""
+    plot_param_frame = tk.Frame(master=master)
+
+    #   Create entry widgets for plotting parameters
+    plot_param_title = "Plotting Parameters:"
+    plot_params = {
+        "Padding (percent):": 10.0,
+        "X Max (m):": 10.0,
+        "X Min (m):": -10.00,
+        "Y Max (m):": 10.0,
+        "Y Min (m):": -10.0,
+        "Refresh Rate (Hz):": 10.0,
+    }
+    (plot_param_entry_frame, plot_param_entries) = create_entry_column_with_title(
+        master=plot_param_frame,
+        entry_width=entry_width,
+        entry_labels=list(plot_params.keys()),
+        entry_defaults=list(plot_params.values()),
+        title=plot_param_title,
+    )
+
+    #   Create a checkbox for the auto graph scale option
+    auto_graph_scale = tk.StringVar()
+    auto_scale_check = tk.Checkbutton(
+        master=plot_param_frame,
+        text="Auto Set Graph Scale",
+        variable=auto_graph_scale,
+        onvalue="t",
+        offvalue="f",
+    )
+
+    #   Organize the elements
+    plot_param_entry_frame.grid(row=0, column=0, sticky="w")
+    auto_scale_check.grid(row=1, column=0, sticky="w")
+
+    return (plot_param_frame, auto_graph_scale, plot_param_entries)
+
+
+def create_add_obstacle_frame(
+    entry_width: float, master: tk.Tk
+) -> tuple[tk.Frame, list[np.ndarray]]:
+    """Todo"""
+    add_obstacle_frame = tk.Frame(master=master)
 
     #   Create entry widgets for obstacle coordinates
     add_obstacle_title = "Add Obstacles:"
@@ -417,40 +462,50 @@ def run_gui() -> None:
         func=(lambda e: clear_obstacles(obstacle_positions, add_obstacle_text)),
     )
 
+    return (add_obstacle_frame, obstacle_positions)
+
+
+def run_gui() -> None:
+    """Runs a GUI for the GTG Simulator.
+
+    Args:
+        None
+
+    Returns:
+        Nothing
+    """
+
+    # Set up the window
+    window = tk.Tk()
+    window.title("GTG Sim")
+
+    # Constants
+    entry_width = 10
+
+    # Frame for Controller Parameters ------------------------------------------------------------
+    (cntrl_param_frame, cntrl_method, cntrl_param_entries) = create_cntrl_param_frame(
+        entry_width=entry_width, master=window
+    )
+
+    # Frame for Sim Parameters ------------------------------------------------------------
+    (sim_param_frame, sim_param_entries) = create_sim_param_frame(
+        entry_width=entry_width, master=window
+    )
+
+    # Frame for Obstacle Parameters --------------------------------------------------------------
+    (obstacle_param_frame, obstacle_param_entries) = create_obstacle_param_frame(
+        master=window, entry_width=entry_width
+    )
+
+    # Frame for adding obstacles -----------------------------------------------------------------
+    (add_obstacle_frame, obstacle_positions) = create_add_obstacle_frame(
+        entry_width=entry_width, master=window
+    )
+
     # Frame for Plotting Parameters ------------------------------------------------------------
-    plot_param_frame = tk.Frame(master=window)
-
-    #   Create entry widgets for plotting parameters
-    plot_param_title = "Plotting Parameters:"
-    plot_params = {
-        "Padding (percent):": 10.0,
-        "X Max (m):": 10.0,
-        "X Min (m):": -10.00,
-        "Y Max (m):": 10.0,
-        "Y Min (m):": -10.0,
-        "Refresh Rate (Hz):": 10.0,
-    }
-    (plot_param_entry_frame, plot_param_entries) = create_entry_column_with_title(
-        master=plot_param_frame,
-        entry_width=entry_width,
-        entry_labels=list(plot_params.keys()),
-        entry_defaults=list(plot_params.values()),
-        title=plot_param_title,
+    (plot_param_frame, auto_graph_scale, plot_param_entries) = create_plot_param_frame(
+        master=window, entry_width=entry_width
     )
-
-    #   Create a checkbox for the auto graph scale option
-    auto_graph_scale = tk.StringVar()
-    auto_scale_check = tk.Checkbutton(
-        master=plot_param_frame,
-        text="Auto Set Graph Scale",
-        variable=auto_graph_scale,
-        onvalue="t",
-        offvalue="f",
-    )
-
-    #   Organize the elements
-    plot_param_entry_frame.grid(row=0, column=0, sticky="w")
-    auto_scale_check.grid(row=1, column=0, sticky="w")
 
     # Organize the top-level frames
     cntrl_param_frame.grid(row=0, column=0, sticky="w", padx=10, pady=10)
