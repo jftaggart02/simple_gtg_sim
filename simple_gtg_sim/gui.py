@@ -20,7 +20,7 @@ TITLE_FONT = ("Helvetica", 12, "bold")
 def create_entry_column(
     master: tk.Tk,
     label_list: list[str],
-    entry_width: float,
+    entry_width: int,
     default_values: list[float],
 ) -> tuple[tk.Frame, list[tk.Entry]]:
     """Create a column of labelled entries.
@@ -28,7 +28,7 @@ def create_entry_column(
     Args:
         master(tkinter.Tk): the master frame or window
         label_list(list[str]): a list of strings for the label text
-        entry_width(float): width (characters) of entries
+        entry_width(int): width (characters) of entries
         default_values(list[float]): default values for entries
 
     Returns:
@@ -251,9 +251,14 @@ def run_sim_from_gui(  # pylint:disable=too-many-arguments, too-many-locals
 
 
 def create_cntrl_param_frame(
-    entry_width: float, master: tk.Tk
+    entry_width: int, master: tk.Tk
 ) -> tuple[tk.Frame, tk.StringVar, list[tk.Entry]]:
-    """Todo"""
+    """Create the control parameter frame and elements within.
+
+    Args:
+        entry_width(int): width of entry widgets
+
+    """
     cntrl_param_frame = tk.Frame(master=master)
 
     #   Create entry widgets for controller parameters
@@ -310,7 +315,7 @@ def create_cntrl_param_frame(
 
 
 def create_sim_param_frame(
-    entry_width: float, master: tk.Tk
+    entry_width: int, master: tk.Tk
 ) -> tuple[tk.Frame, list[tk.Entry]]:
     """Todo"""
     sim_param_title = "Simulation Parameters:"
@@ -335,7 +340,7 @@ def create_sim_param_frame(
 
 
 def create_obstacle_param_frame(
-    master: tk.Tk, entry_width: float
+    master: tk.Tk, entry_width: int
 ) -> tuple[tk.Frame, list[tk.Entry]]:
     """Todo"""
     obstacle_param_title = "Obstacle Parameters:"
@@ -356,7 +361,7 @@ def create_obstacle_param_frame(
 
 
 def create_plot_param_frame(
-    master: tk.Tk, entry_width: float
+    master: tk.Tk, entry_width: int
 ) -> tuple[tk.Frame, tk.StringVar, list[tk.Entry]]:
     """Todo"""
     plot_param_frame = tk.Frame(master=master)
@@ -397,7 +402,7 @@ def create_plot_param_frame(
 
 
 def create_add_obstacle_frame(
-    entry_width: float, master: tk.Tk
+    entry_width: int, master: tk.Tk
 ) -> tuple[tk.Frame, list[np.ndarray]]:
     """Todo"""
     add_obstacle_frame = tk.Frame(master=master)
@@ -480,7 +485,7 @@ def run_gui() -> None:
     window.title("GTG Sim")
 
     # Constants
-    entry_width = 10
+    entry_width: int = 10
 
     # Frame for Controller Parameters ------------------------------------------------------------
     (cntrl_param_frame, cntrl_method, cntrl_param_entries) = create_cntrl_param_frame(
