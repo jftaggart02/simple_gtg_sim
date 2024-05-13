@@ -25,3 +25,13 @@ pip install .
 ```
 gtg-sim-example
 ```
+
+# GUI Instructions
+
+1. Follow the installation instructions above.
+2. Within the virtual environment, run the following command
+```
+gtg-sim-gui
+```
+3. Change the parameters as desired, then click "Run sim!"
+4. Make sure to close out of the graph window before running the sim again.
