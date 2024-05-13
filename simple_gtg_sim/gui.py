@@ -117,12 +117,14 @@ def run_sim_from_gui(
     cntrl_param_entries: list[tk.Entry],
     sim_param_entries: list[tk.Entry],
     plot_param_entries: list[tk.Entry],
+    obstacle_param_entries: list[tk.Entry],
     auto_graph_scale: tk.StringVar,
     cntrl_method: tk.StringVar,
 ):
     """Todo"""
     cntrl_param_values = get_entry_values(cntrl_param_entries)
     sim_param_values = get_entry_values(sim_param_entries)
+    obstacle_param_values = get_entry_values(obstacle_param_entries)
     plot_param_values = get_entry_values(plot_param_entries)
 
     # Define controller parameters
@@ -141,7 +143,11 @@ def run_sim_from_gui(
     )
 
     # Obstacle params
-    obstacle_params = ObstacleParams()
+    obstacle_params = ObstacleParams(
+        inner_radius=obstacle_param_values[0],
+        outer_radius=obstacle_param_values[1],
+        weight=obstacle_param_values[2],
+    )
 
     # Define simulation parameters
     sim_params = SimParams(
@@ -251,6 +257,21 @@ def run_gui():
         title=sim_param_title,
     )
 
+    # Frame for Obstacle Parameters
+    obstacle_param_title = "Obstacle Parameters:"
+    obstacle_params = {
+        "Inner Radius (m):": 1.0,
+        "Outer Radius (m)": 3.0,
+        "Weight:": 1.0,
+    }
+    (obstacle_param_frame, obstacle_param_entries) = create_entry_column_with_title(
+        master=window,
+        entry_width=entry_width,
+        entry_labels=list(obstacle_params.keys()),
+        entry_defaults=list(obstacle_params.values()),
+        title=obstacle_param_title,
+    )
+
     # Frame for Plotting Parameters ------------------------------------------------------------
     plot_param_frame = tk.Frame(master=window)
     plot_param_title = "Plotting Parameters:"
@@ -283,7 +304,9 @@ def run_gui():
     # Organize the top-level frames
     cntrl_param_frame.grid(row=0, column=0, sticky="w", padx=10, pady=10)
     sim_param_frame.grid(row=1, column=0, sticky="w", padx=10, pady=10)
-    plot_param_frame.grid(row=2, column=0, sticky="w", padx=10, pady=10)
+    obstacle_param_frame.grid(row=2, column=0, sticky="w", padx=10, pady=10)
+    plot_param_frame.grid(row=3, column=0, sticky="w", padx=10, pady=10)
+
     btn_run_sim = tk.Button(master=window, text="Run sim!")
     btn_run_sim.grid(row=4, column=0, sticky="e", padx=10, pady=10)
 
@@ -293,6 +316,7 @@ def run_gui():
         func=lambda e: run_sim_from_gui(
             cntrl_param_entries=cntrl_param_entries,
             sim_param_entries=sim_param_entries,
+            obstacle_param_entries=obstacle_param_entries,
             plot_param_entries=plot_param_entries,
             auto_graph_scale=auto_graph_scale,
             cntrl_method=cntrl_method,
