@@ -257,7 +257,7 @@ def run_gui():
         title=sim_param_title,
     )
 
-    # Frame for Obstacle Parameters
+    # Frame for Obstacle Parameters --------------------------------------------------------------
     obstacle_param_title = "Obstacle Parameters:"
     obstacle_params = {
         "Inner Radius (m):": 1.0,
@@ -271,6 +271,21 @@ def run_gui():
         entry_defaults=list(obstacle_params.values()),
         title=obstacle_param_title,
     )
+
+    # Frame for adding obstacles
+    add_obstacle_frame = tk.Frame(master=window)
+    add_obstacle_title = "Add Obstacles:"
+    obstacle_position = {"Obstacle X (m):": 0.0, "Obstacle Y (m):": 0.0}
+    (add_obstacle_entry_frame, add_obstacle_entries) = create_entry_column_with_title(
+        master=add_obstacle_frame,
+        entry_width=entry_width,
+        entry_labels=list(obstacle_position.keys()),
+        entry_defaults=list(obstacle_position.values()),
+        title=add_obstacle_title,
+    )
+    add_obstacle_entry_frame.grid(row=0, column=0, sticky="w")
+    add_obstacle_button = tk.Button(master=add_obstacle_frame, text="Add Obstacle")
+    add_obstacle_button.grid(row=1, column=0, sticky="w", padx=10, pady=10)
 
     # Frame for Plotting Parameters ------------------------------------------------------------
     plot_param_frame = tk.Frame(master=window)
@@ -305,10 +320,11 @@ def run_gui():
     cntrl_param_frame.grid(row=0, column=0, sticky="w", padx=10, pady=10)
     sim_param_frame.grid(row=1, column=0, sticky="w", padx=10, pady=10)
     obstacle_param_frame.grid(row=2, column=0, sticky="w", padx=10, pady=10)
-    plot_param_frame.grid(row=3, column=0, sticky="w", padx=10, pady=10)
+    add_obstacle_frame.grid(row=3, column=0, sticky="w", padx=10, pady=10)
+    plot_param_frame.grid(row=4, column=0, sticky="w", padx=10, pady=10)
 
     btn_run_sim = tk.Button(master=window, text="Run sim!")
-    btn_run_sim.grid(row=4, column=0, sticky="e", padx=10, pady=10)
+    btn_run_sim.grid(row=5, column=0, sticky="e", padx=10, pady=10)
 
     # Run the sim when the "Run sim!" button is pressed
     btn_run_sim.bind(
