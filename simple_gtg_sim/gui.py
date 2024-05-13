@@ -113,11 +113,25 @@ def get_entry_values(entry_list: list[tk.Entry]) -> list[float]:
     return value_list
 
 
+def add_obstacle(entry_list: list[tk.Entry], display_text: tk.Text) -> np.ndarray:
+    """Todo"""
+    entry_values = get_entry_values(entry_list=entry_list)
+    obstacle_x = entry_values[0]
+    obstacle_y = entry_values[1]
+
+    obstacle_text = "\n(" + str(obstacle_x) + ", " + str(obstacle_y) + ")"
+
+    display_text.insert(index="end", chars=obstacle_text)
+
+    return np.array([[obstacle_x], [obstacle_y]])
+
+
 def run_sim_from_gui(
     cntrl_param_entries: list[tk.Entry],
     sim_param_entries: list[tk.Entry],
     plot_param_entries: list[tk.Entry],
     obstacle_param_entries: list[tk.Entry],
+    obstacle_positions: list[np.ndarray],
     auto_graph_scale: tk.StringVar,
     cntrl_method: tk.StringVar,
 ):
@@ -157,7 +171,7 @@ def run_sim_from_gui(
         ),
         cntrl_params=cntrl_params,
         obstacle_params=obstacle_params,
-        obstacle_positions=[],
+        obstacle_positions=obstacle_positions,
         timestep=sim_param_values[5],
         duration=sim_param_values[6],
     )
@@ -272,7 +286,7 @@ def run_gui():
         title=obstacle_param_title,
     )
 
-    # Frame for adding obstacles
+    # Frame for adding obstacles -----------------------------------------------------------------
     add_obstacle_frame = tk.Frame(master=window)
     add_obstacle_title = "Add Obstacles:"
     obstacle_position = {"Obstacle X (m):": 0.0, "Obstacle Y (m):": 0.0}
@@ -286,6 +300,20 @@ def run_gui():
     add_obstacle_entry_frame.grid(row=0, column=0, sticky="w")
     add_obstacle_button = tk.Button(master=add_obstacle_frame, text="Add Obstacle")
     add_obstacle_button.grid(row=1, column=0, sticky="w", padx=10, pady=10)
+    add_obstacle_text = tk.Text(master=add_obstacle_frame, height=5)
+    add_obstacle_text.insert(index="1.0", chars="Obstacles:")
+    add_obstacle_text.grid(row=2, column=0, sticky="w")
+    add_obstacle_text["state"] = "disabled"
+
+    #   Variable for obstacle position list
+    obstacle_positions: list[np.ndarray] = []
+    #   Add obstacle functionality
+    add_obstacle_button.bind(
+        sequence="<1>",
+        func=lambda e: obstacle_positions.append(
+            add_obstacle(add_obstacle_entries, add_obstacle_text)
+        ),
+    )
 
     # Frame for Plotting Parameters ------------------------------------------------------------
     plot_param_frame = tk.Frame(master=window)
@@ -333,6 +361,7 @@ def run_gui():
             cntrl_param_entries=cntrl_param_entries,
             sim_param_entries=sim_param_entries,
             obstacle_param_entries=obstacle_param_entries,
+            obstacle_positions=obstacle_positions,
             plot_param_entries=plot_param_entries,
             auto_graph_scale=auto_graph_scale,
             cntrl_method=cntrl_method,
