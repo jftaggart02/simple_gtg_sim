@@ -76,7 +76,7 @@ class SimParams:
     obstacle_positions: list[np.ndarray]
     cntrl_params: CntrlParams
     duration: float
-    initial_state: np.ndarray = np.zeros(shape=(3, 1))
+    initial_state: np.ndarray
     timestep: float = 0.01
 
 
