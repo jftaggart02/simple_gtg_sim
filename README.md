@@ -21,7 +21,7 @@ python3 -m venv venv
 ```
 pip install .
 ```
-5. Run sample code
+5. Run sample code. If the package installed properly, a graph will pop up and animate a robot navigating to a goal while avoiding obstacles.
 ```
 gtg-sim-example
 ```
