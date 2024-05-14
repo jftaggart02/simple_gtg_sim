@@ -11,6 +11,7 @@ from simple_gtg_sim.sim_params import (
     CntrlType,
     PlotParams,
     ObstacleParams,
+    VectorFieldType,
 )
 
 
@@ -173,6 +174,7 @@ def run_sim_from_gui(  # pylint:disable=too-many-arguments, too-many-locals
     obstacle_positions: list[np.ndarray],
     auto_graph_scale: tk.StringVar,
     cntrl_method: tk.StringVar,
+    vector_field_type: tk.StringVar,
 ) -> None:
     """Using the input from the GUI, set up parameters and run the simulation.
 
@@ -184,6 +186,7 @@ def run_sim_from_gui(  # pylint:disable=too-many-arguments, too-many-locals
         obstacle_positions: list of obstacle positions (list of [x, y]^T)
         auto_graph_scale: string variable tied to the auto scale checkbox
         cntrl_method: string variable tied to the control type radio buttons
+        vector_field_type: string variable tied to vector field type for obstacle avoidance
 
     Returns:
         Nothing
@@ -211,7 +214,15 @@ def run_sim_from_gui(  # pylint:disable=too-many-arguments, too-many-locals
     )
 
     # Define obstacle params
+    #   Parse the vector field type string variable
+    if vector_field_type.get() == "cw_swirl":
+        vector_field_type = VectorFieldType.SWIRL_CW
+    elif vector_field_type.get() == "ccw_swirl":
+        vector_field_type = VectorFieldType.SWIRL_CCW
+    else:
+        vector_field_type = VectorFieldType.RADIAL
     obstacle_params = ObstacleParams(
+        vector_field_type=vector_field_type,
         inner_radius=obstacle_param_values[0],
         outer_radius=obstacle_param_values[1],
         weight=obstacle_param_values[2],
@@ -354,7 +365,7 @@ def create_sim_param_frame(
 
 def create_obstacle_param_frame(
     master: tk.Tk, entry_width: int
-) -> tuple[tk.Frame, list[tk.Entry]]:
+) -> tuple[tk.Frame, tk.StringVar, list[tk.Entry]]:
     """Create the obstacle parameter frame and elements within.
 
     Args:
@@ -362,24 +373,69 @@ def create_obstacle_param_frame(
         master: master frame or window
 
     Returns:
-        (tkinter.Frame, list[tkinter.Entry]):
-        (obstacle param frame, list of entry widgets)
+        (tkinter.Frame, tkinter.StringVar, list[tkinter.Entry]):
+        (obstacle param frame, vector field string variable, list of entry widgets)
     """
+    # Outer Frame
+    obstacle_param_frame = tk.Frame(master=master)
+
+    # Parameter entry widgets
     obstacle_param_title = "Obstacle Parameters:"
     obstacle_params = {
         "Inner Radius (m):": 1.0,
         "Outer Radius (m)": 3.0,
         "Weight:": 1.0,
     }
-    (obstacle_param_frame, obstacle_param_entries) = create_entry_column_with_title(
-        master=master,
-        entry_width=entry_width,
-        entry_labels=list(obstacle_params.keys()),
-        entry_defaults=list(obstacle_params.values()),
-        title=obstacle_param_title,
+    (obstacle_param_entry_frame, obstacle_param_entries) = (
+        create_entry_column_with_title(
+            master=obstacle_param_frame,
+            entry_width=entry_width,
+            entry_labels=list(obstacle_params.keys()),
+            entry_defaults=list(obstacle_params.values()),
+            title=obstacle_param_title,
+        )
     )
 
-    return (obstacle_param_frame, obstacle_param_entries)
+    # Frame for radio buttons and label
+    vector_field_type_frame = tk.Frame(master=obstacle_param_frame)
+
+    # Label for vector field type
+    vector_field_label = tk.Label(
+        master=vector_field_type_frame, text="Vector Field Type:"
+    )
+
+    # Radio buttons for vector field type
+    vector_field_type = tk.StringVar()
+    vector_field_radial = tk.Radiobutton(
+        master=vector_field_type_frame,
+        text="Radial",
+        variable=vector_field_type,
+        value="radial",
+    )
+    vector_field_swirl_cw = tk.Radiobutton(
+        master=vector_field_type_frame,
+        text="CW Swirl",
+        variable=vector_field_type,
+        value="cw_swirl",
+    )
+    vector_field_swirl_ccw = tk.Radiobutton(
+        master=vector_field_type_frame,
+        text="CCW Swirl",
+        variable=vector_field_type,
+        value="ccw_swirl",
+    )
+
+    # Organize vector field elements
+    vector_field_label.grid(row=0, column=0, sticky="w")
+    vector_field_radial.grid(row=0, column=1, sticky="w")
+    vector_field_swirl_cw.grid(row=1, column=1, sticky="w")
+    vector_field_swirl_ccw.grid(row=2, column=1, sticky="w")
+
+    # Organize the rest of the elements
+    obstacle_param_entry_frame.grid(row=0, column=0, sticky="w")
+    vector_field_type_frame.grid(row=1, column=0, sticky="w")
+
+    return (obstacle_param_frame, vector_field_type, obstacle_param_entries)
 
 
 def create_plot_param_frame(
@@ -510,7 +566,7 @@ def create_add_obstacle_frame(
     return (add_obstacle_frame, obstacle_positions)
 
 
-def run_gui() -> None:
+def run_gui() -> None:  # pylint:disable=too-many-locals
     """Runs a GUI for the Go-to-goal Simulator."""
 
     # Set up the window
@@ -531,8 +587,8 @@ def run_gui() -> None:
     )
 
     # Frame for Obstacle Parameters --------------------------------------------------------------
-    (obstacle_param_frame, obstacle_param_entries) = create_obstacle_param_frame(
-        master=window, entry_width=entry_width
+    (obstacle_param_frame, vector_field_type, obstacle_param_entries) = (
+        create_obstacle_param_frame(master=window, entry_width=entry_width)
     )
 
     # Frame for adding obstacles -----------------------------------------------------------------
@@ -567,6 +623,7 @@ def run_gui() -> None:
             plot_param_entries=plot_param_entries,
             auto_graph_scale=auto_graph_scale,
             cntrl_method=cntrl_method,
+            vector_field_type=vector_field_type,
         ),
     )
 
