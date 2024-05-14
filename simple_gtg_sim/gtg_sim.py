@@ -17,10 +17,10 @@ def nonlinear_control(
     Uses non-linear control method.
 
     Args:
-        state(numpy.ndarray): robot state [x, y, theta]^T
-        goal(numpy.ndarray): goal vector [x, y]T
-        v_prop_gain(float): proportional gain for velocity
-        w_prop_gain(float): proportional gain for angular velocity
+        state: robot state [x, y, theta]^T
+        goal: goal vector [x, y]T
+        v_prop_gain: proportional gain for velocity
+        w_prop_gain: proportional gain for angular velocity
 
     Returns:
         (float, float): (desired velocity (m/s), desired angular velocity (rad/s))
@@ -47,9 +47,9 @@ def velocity_control(
     Uses velocity control method.
 
     Args:
-        state(numpy.ndarray): robot state [x, y, theta]^T
-        goal(numpy.ndarray): goal vector [x, y]T
-        w_prop_gain(float): proportional gain for angular velocity
+        state: robot state [x, y, theta]^T
+        goal: goal vector [x, y]T
+        w_prop_gain: proportional gain for angular velocity
 
     Returns:
         (float, float): (desired velocity (m/s), desired angular velocity (rad/s))
@@ -72,9 +72,9 @@ def input_output_control(
     Uses input/output control method.
 
     Args:
-        state(numpy.ndarray): robot state [x, y, theta]^T
-        goal(numpy.ndarray): goal vector [x, y]T
-        point_distance(float): distance (meters) from center vehicle to point that is controlled
+        state: robot state [x, y, theta]^T
+        goal: goal vector [x, y]T
+        point_distance: distance (meters) from center vehicle to point that is controlled
 
     Returns:
         (float, float): (desired velocity (m/s), desired angular velocity (rad/s))
@@ -96,8 +96,8 @@ def update_state(state: np.ndarray, sim_params: SimParams) -> np.ndarray:
     """Calculate the next state timestep seconds in the future.
 
     Args:
-        state(numpy.ndarray): robot state [x, y, theta]^T
-        sim_params(simple_gtg_sim.SimParams): simulation parameters
+        state: robot state [x, y, theta]^T
+        sim_params: simulation parameters
 
     Returns:
         numpy.ndarray: next state [x, y, theta]^T
@@ -189,8 +189,8 @@ def simulate(sim_params: SimParams) -> list[np.ndarray]:
     """Simulate the robot navigating to the goal given the simulation parameters
 
     Args:
-        sim_params(simple_gtg_sim.SimParams): simulation parameters
-        sim_duration(float): simulation duration in seconds
+        sim_params: simulation parameters
+        sim_duration: simulation duration in seconds
 
     Returns:
         list[np.ndarray]: log of robot states during the simulation (list of [x, y, theta]^T)
@@ -234,11 +234,11 @@ def auto_graph_scale(
     """Auto generates graph scale based on trajectory and robot initial position
 
     Args:
-        goal_position(numpy.ndarray): goal position [x, y]^T
-        obstacle_positions(list[numpy.ndarray]): list of obstacle positions (list of [x, y]^T)
-        state_log(list[numpy.ndarray]): list of robot states throughout the simulation
+        goal_position: goal position [x, y]^T
+        obstacle_positions: list of obstacle positions (list of [x, y]^T)
+        state_log: list of robot states throughout the simulation
         (list of [x, y, theta]^T)
-        padding(float): how much padding to add to the edges of the graph (percentage)
+        padding: how much padding to add to the edges of the graph (percentage)
 
     Returns:
         ((float, float),(float, float)): ((min x, max x),(min y, max y)). Units: m
@@ -294,12 +294,9 @@ def animate_plot_data(
     """Display a graph that plots the robot's trajectory in real time.
 
     Args:
-        plot_params(simple_gtg_sim.PlotParams): parameters for plotting
-        sim_params(simple_gtg_sim.SimParams): simulation parameters
-        state_log(list[numpy.ndarray]): list of robot states list of ([x, y, theta]^T)
-
-    Returns:
-        Nothing
+        plot_params: parameters for plotting
+        sim_params: simulation parameters
+        state_log: list of robot states list of ([x, y, theta]^T)
     """
     print("Starting animation...")
 
@@ -332,12 +329,9 @@ def animate_plot_data(
         Called over and over again until there's no more data to plot.
 
         Args:
-            frame(int): indexes into the robot state log
-            xs(list[float]): All x values in the robot state log
-            ys(list[float]): All y values in the robot state log
-
-        Returns:
-            Nothing
+            frame: indexes into the robot state log
+            xs: All x values in the robot state log
+            ys: All y values in the robot state log
         """
         i = skipping_rate * frame
 
@@ -401,11 +395,8 @@ def simulate_and_animate(sim_params: SimParams, plot_params: PlotParams) -> None
     """Given sim and plot parameters, run the simulation and animate the results.
 
     Args:
-        sim_params(simple_gtg_sim.SimParams): simulation parameters
-        plot_params(simple_gtg_sim.PlotParams): plotting parameters
-
-    Returns:
-        Nothing
+        sim_params: simulation parameters
+        plot_params: plotting parameters
     """
     state_log = simulate(sim_params=sim_params)
     animate_plot_data(

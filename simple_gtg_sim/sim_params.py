@@ -62,12 +62,12 @@ class SimParams:
     """Data struct for simulation parameters
 
     Attributes:
-        goal_position(numpy.ndarray): position of goal [x, y]^T
+        goal_position(ndarray): position of goal [x, y]^T
         obstacle_params(ObstacleParams): obstacle parameters
-        obstacle_positions(list[numpy.ndarray]): positions of obstacles to avoid (list of [x, y]^T)
+        obstacle_positions(list[ndarray]): positions of obstacles to avoid (list of [x, y]^T)
         cntrl_params(CntrlParams): controller parameters
         duration(float): duration of simulation in seconds
-        initial_state(numpy.ndarray): initial state of robot [x, y, theta]^T
+        initial_state(ndarray): initial state of robot [x, y, theta]^T
         timestep(float): timestep of simulation in seconds
     """
 
@@ -88,8 +88,8 @@ class PlotParams:
         auto_scale(bool): if true, graph scale is set automatically
         padding(float): if auto_scale is True, amount of empty space around the edges of the graph
         (percent of total graph width)
-        x_scale(tuple[float, float]): max and min x values of the graph (meters)
-        y_scale(tuple[float, float]): max and min y values of the graph (meters)
+        x_scale(tuple[float, float]): (min, max) x values of the graph (meters)
+        y_scale(tuple[float, float]): (min, max) y values of the graph (meters)
         refresh_rate(float): graph refresh rate (Hz)
         robot_arrow_length(float): length of robot arrow (meters)
     """

@@ -13,14 +13,7 @@ from simple_gtg_sim.sim_params import (
 
 
 def sim_example() -> None:
-    """As an example, set up parameters and run the sim.
-
-    Args:
-        None
-
-    Returns:
-        Nothing
-    """
+    """As an example, set up parameters and run the sim."""
     # Define sim parameters
     #   Set the goal position to be x=5, y=5
     goal_position = np.array([[5.0], [5.0]])

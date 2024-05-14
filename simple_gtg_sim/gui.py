@@ -26,10 +26,10 @@ def create_entry_column(
     """Create a column of labelled entries.
 
     Args:
-        master(tkinter.Tk): the master frame or window
-        label_list(list[str]): a list of strings for the label text
-        entry_width(int): width (characters) of entries
-        default_values(list[float]): default values for entries
+        master: the master frame or window
+        label_list: a list of strings for the label text
+        entry_width: width (characters) of entries
+        default_values: default values for entries
 
     Returns:
         tuple[tkinter.Frame, list[tkinter.Label]]: (created frame, list of entry objects)
@@ -69,10 +69,10 @@ def create_entry_column_with_title(
     """Create a column of labelled entries with a title at the top.
 
     Args:
-        master(tkinter.Tk): master frame or window
-        entry_width(int): width of each entry
-        entry_labels(tkinter.Label): labels to go next to each entry
-        entry_defaults(list[any]): default values for each entry
+        master: master frame or window
+        entry_width: width of each entry
+        entry_labels: labels to go next to each entry
+        entry_defaults: default values for each entry
 
     Returns:
         tuple[tk.Frame, list[tk.Entry]]: (frame in which the elements reside, list of entry objects)
@@ -101,7 +101,7 @@ def get_entry_values(entry_list: list[tk.Entry]) -> list[float]:
     """Get the float values of the entry objects in the list.
 
     Args:
-        entry_list(list[tkinter.Entry]): a list of entry objects
+        entry_list: a list of entry objects
 
     Returns:
         list[float]: the float values of the entry objects in a list
@@ -120,9 +120,9 @@ def add_obstacle(
     returns a numpy array containing the x and y coordinates.
 
     Args:
-        obstacle_entry_list(list[tkinter.Entry]): A list of entry widgets for the x and y
+        obstacle_entry_list: A list of entry widgets for the x and y
         coordinates of the obstacle
-        display_text(tkinter.Text): A text widget in which to insert the coordinates of the
+        display_text: A text widget in which to insert the coordinates of the
         object added
 
     Returns:
@@ -151,8 +151,8 @@ def clear_obstacles(
     """Clear the given array and text widget.
 
     Args:
-        obstacle_positions(list[numpy.ndarray]): list of obstacle positions [x, y]^T to clear
-        display_text(tkinter.Text): text widget to clear
+        obstacle_positions: list of obstacle positions [x, y]^T to clear
+        display_text: text widget to clear
 
     Returns:
         Nothing
@@ -177,13 +177,13 @@ def run_sim_from_gui(  # pylint:disable=too-many-arguments, too-many-locals
     """Using the input from the GUI, set up parameters and run the simulation.
 
     Args:
-        cntrl_param_entries(list[tkinter.Entry]): list of entry widgets for controller parameters
-        sim_param_entries(list[tkinter.Entry]): list of entry widgets for sim parameters
-        plot_param_entries(list[tkinter.Entry]): list of entry widgets for plotting parameters
-        obstacle_param_entries(list[tkinter.Entry]): list of entry widgets for obstacle parameters
-        obstacle_positions(list[numpy.ndarray]): list of obstacle positions (list of [x, y]^T)
-        auto_graph_scale(tkinter.StringVar): string variable tied to the auto scale checkbox
-        cntrl_method(tkinter.StringVar): string variable tied to the control type radio buttons
+        cntrl_param_entries: list of entry widgets for controller parameters
+        sim_param_entries: list of entry widgets for sim parameters
+        plot_param_entries: list of entry widgets for plotting parameters
+        obstacle_param_entries: list of entry widgets for obstacle parameters
+        obstacle_positions: list of obstacle positions (list of [x, y]^T)
+        auto_graph_scale: string variable tied to the auto scale checkbox
+        cntrl_method: string variable tied to the control type radio buttons
 
     Returns:
         Nothing
@@ -256,8 +256,8 @@ def create_cntrl_param_frame(
     """Create the control parameter frame and elements within.
 
     Args:
-        entry_width(int): width of entry widgets
-        master(tkinter.Tk): master frame or window
+        entry_width: width of entry widgets
+        master: master frame or window
 
     Returns:
         (tkinter.Frame, tkinter.StringVar, list[tkinter.Entry]):
@@ -324,8 +324,8 @@ def create_sim_param_frame(
     """Create the sim parameter frame and elements within.
 
     Args:
-        entry_width(int): width of entry widgets
-        master(tkinter.Tk): master frame or window
+        entry_width: width of entry widgets
+        master: master frame or window
 
     Returns:
         (tkinter.Frame, tkinter.StringVar, list[tkinter.Entry]):
@@ -358,8 +358,8 @@ def create_obstacle_param_frame(
     """Create the obstacle parameter frame and elements within.
 
     Args:
-        entry_width(int): width of entry widgets
-        master(tkinter.Tk): master frame or window
+        entry_width: width of entry widgets
+        master: master frame or window
 
     Returns:
         (tkinter.Frame, list[tkinter.Entry]):
@@ -388,8 +388,8 @@ def create_plot_param_frame(
     """Create the plot parameter frame and elements within.
 
     Args:
-        entry_width(int): width of entry widgets
-        master(tkinter.Tk): master frame or window
+        entry_width: width of entry widgets
+        master: master frame or window
 
     Returns:
         (tkinter.Frame, tkinter.StringVar, list[tkinter.Entry]):
@@ -438,8 +438,8 @@ def create_add_obstacle_frame(
     """Create the add obstacle frame and elements within.
 
     Args:
-        entry_width(int): width of entry widgets
-        master(tkinter.Tk): master frame or window
+        entry_width: width of entry widgets
+        master: master frame or window
 
     Returns:
         (tkinter.Frame, list[tkinter.Entry]):
@@ -511,14 +511,7 @@ def create_add_obstacle_frame(
 
 
 def run_gui() -> None:
-    """Runs a GUI for the GTG Simulator.
-
-    Args:
-        None
-
-    Returns:
-        Nothing
-    """
+    """Runs a GUI for the Go-to-goal Simulator."""
 
     # Set up the window
     window = tk.Tk()
