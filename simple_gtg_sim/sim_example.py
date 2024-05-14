@@ -7,6 +7,7 @@ from simple_gtg_sim.sim_params import (
     SimParams,
     CntrlParams,
     CntrlType,
+    VectorFieldType,
     PlotParams,
     ObstacleParams,
 )
@@ -20,7 +21,12 @@ def sim_example() -> None:
     #   Set the initial state of the robot to be x=-5, y=-5, theta=pi/4
     initial_state = np.array([[-5], [-5], [np.pi / 4]])
     #   Set the obstacle params
-    obstacle_params = ObstacleParams(inner_radius=1.0, outer_radius=3.0, weight=1.0)
+    obstacle_params = ObstacleParams(
+        vector_field_type=VectorFieldType.RADIAL,
+        inner_radius=1.0,
+        outer_radius=3.0,
+        weight=1.0,
+    )
     #   Set the controller parameters
     cntrl_params = CntrlParams(
         cntrl_type=CntrlType.NONLINEAR,

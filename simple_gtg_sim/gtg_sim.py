@@ -6,7 +6,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
-from simple_gtg_sim.sim_params import SimParams, CntrlType, PlotParams
+from simple_gtg_sim.sim_params import SimParams, CntrlType, PlotParams, VectorFieldType
 
 
 def nonlinear_control(
@@ -151,8 +151,25 @@ def update_state(state: np.ndarray, sim_params: SimParams) -> np.ndarray:
                     - sim_params.obstacle_params.inner_radius
                 )
 
+            # Make the obstacle vector orthogonal if swirling vector field
+            if (
+                sim_params.obstacle_params.vector_field_type
+                == VectorFieldType.SWIRL_CCW
+            ):
+                j_matrix = np.array([[0, -1], [1, 0]])
+                obs_vector = j_matrix @ obs_vector
+
+            if sim_params.obstacle_params.vector_field_type == VectorFieldType.SWIRL_CW:
+                j_matrix = np.array([[0, 1], [-1, 0]])
+                obs_vector = j_matrix @ obs_vector
+
             # Add obstacle vector to goal vector
             goal_vector += obs_vector
+
+            # Saturate the vector to magnitude of robot max velocity
+            if np.linalg.norm(goal_vector) > sim_params.cntrl_params.max_velocity:
+                goal_vector = goal_vector / np.linalg.norm(goal_vector)
+                goal_vector *= sim_params.cntrl_params.max_velocity
 
     # Determine control inputs based on selected control method
     if sim_params.cntrl_params.cntrl_type == CntrlType.INPUT_OUTPUT:

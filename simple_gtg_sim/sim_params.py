@@ -20,6 +20,20 @@ class CntrlType(Enum):
     NONLINEAR = 3
 
 
+class VectorFieldType(Enum):
+    """Enum for obstacle vector field type.
+
+    Attributes:
+        RADIAL(int): represents radial vector field
+        SWIRL_CW(int): represents clockwise swirl vector field
+        SWIRL_CCW(int): represents counter-clockwise swirl vector field
+    """
+
+    RADIAL = 1
+    SWIRL_CW = 2
+    SWIRL_CCW = 3
+
+
 @dataclass
 class CntrlParams:
     """Data struct for controller parameters.
@@ -47,11 +61,15 @@ class ObstacleParams:
     """Data struct for obstacle parameters
 
     Attributes:
+        vector_field_type(VectorFieldType): type of vector field for obstacle avoidance
+            1 = radial
+            2 = swirl
         inner_radius(float): inner radius of obstacle in meters
         outer_radius(float): outer radius of obstacle in meters
         weight(float): obstacle vectors are scaled by this much
     """
 
+    vector_field_type: VectorFieldType
     inner_radius: float = 1.0
     outer_radius: float = 3.0
     weight: float = 1.0
