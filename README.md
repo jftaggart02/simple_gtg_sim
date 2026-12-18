@@ -11,7 +11,7 @@ This package simulates a robot navigating to a goal point and avoiding obstacles
 
 1. Download the code
 ```
-git clone https://gitlab.com/utahstate/droge-robotics/sandbox/josh-taggart/simple_gtg_sim.git
+git clone https://github.com/jftaggart02/simple_gtg_sim.git
 ```
 2. Create Python virtual environment
 ```
